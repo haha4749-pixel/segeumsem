@@ -219,6 +219,16 @@ details[open] summary::before { content: "▾ "; }
 .notice p { margin: 0 0 .4em; }
 .notice p:last-child { margin-bottom: 0; }
 
+/* 계산 결과 바로 아래의 다음 단계 (관련 계산기 2개 + 근거·기준일) */
+.nextstep {
+  border: 1px solid var(--line); border-left: 4px solid var(--brand);
+  border-radius: 10px; padding: 12px 14px; margin: 14px 0 18px; background: var(--panel);
+}
+.nextstep .ns-title { margin: 0 0 6px; font-size: .84rem; font-weight: 800; color: var(--brand-ink); }
+.nextstep ul { margin: 0 0 8px; padding-left: 1.1em; font-size: .87rem; }
+.nextstep li { margin: .2em 0; }
+.nextstep .ns-meta { margin: 0; font-size: .78rem; color: var(--muted); }
+
 /* source block */
 .source {
   background: #fbfcfd; border: 1px solid var(--line); border-left: 4px solid var(--brand);
