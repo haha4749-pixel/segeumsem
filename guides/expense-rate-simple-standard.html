@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단순경비율 vs 기준경비율 — 추계신고 경비 계산법 | 세금셈</title>
+<meta name="description" content="장부 없이 종합소득세를 신고할 때 쓰는 단순경비율과 기준경비율의 차이, 대상 구분, 주요경비 증빙, 계산식과 예시, 계산기에서 경비율을 넣는 방법까지 정리했습니다. 2026년 기준.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://haha4749-pixel.github.io/segeumsem/guides/expense-rate-simple-standard.html">
+<link rel="stylesheet" href="../assets/css/base.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "단순경비율 vs 기준경비율 — 추계신고 경비 계산법",
+  "description": "단순경비율과 기준경비율의 대상 구분, 계산식, 주요경비 증빙을 정리한 실무 가이드.",
+  "datePublished": "2026-12-17",
+  "dateModified": "2026-12-17",
+  "inLanguage": "ko-KR",
+  "publisher": { "@type": "Organization", "name": "세금셈" }
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">세금셈<span>.</span><small>근거까지 보여주는 세금 계산</small></a>
+    <nav class="nav" aria-label="도구 메뉴">
+      <a href="../freelance/3-3/index.html">3.3%</a>
+      <a href="../vat/simplified/index.html">간이과세</a>
+      <a href="../vat/general/index.html">일반과세</a>
+      <a href="../income-tax/estimate/index.html">종합소득세</a>
+      <a href="../tax-saving/index.html">절세</a>
+      <a href="index.html" aria-current="page">가이드</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <p class="crumbs"><a href="../index.html">홈</a> › <a href="index.html">가이드</a> › 단순·기준경비율</p>
+    <h1>단순경비율 vs 기준경비율 — 추계신고 경비 계산법</h1>
+    <p class="muted">장부를 쓰지 않으면 “경비율”로 필요경비를 추정합니다. 단순경비율은 업종별 비율 하나로 끝나지만, 기준경비율은 <b>주요경비 증빙</b>이 먼저입니다. 어느 쪽인지에 따라 소득금액이 크게 달라집니다. 기준일 2026-12-17.</p>
+
+    <div class="card">
+      <h2 style="margin-top:0">핵심 차이</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>구분</th><th>단순경비율</th><th>기준경비율</th></tr></thead>
+          <tbody>
+            <tr><td>대상</td><td>직전 연도 수입금액이 업종별 기준금액 이하인 소규모 사업자</td><td>그 기준금액을 넘는 사업자 (장부를 쓰지 않는 경우)</td></tr>
+            <tr><td>계산</td><td>수입금액 × 단순경비율(업종별 고시)</td><td>주요경비(증빙) + (수입금액 − 주요경비) × 기준경비율</td></tr>
+            <tr><td>증빙</td><td>필요 없음</td><td>매입비용·임차료·인건비 증빙 필수</td></tr>
+            <tr><td>비율 수준</td><td>상대적으로 높음</td><td>단순경비율의 절반 수준 (잔액에 적용)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" style="margin:0">업종별 기준금액과 경비율은 국세청이 매년 고시합니다. 내 업종의 정확한 값은 국세청 경비율 고시 자료나 홈택스에서 확인하세요.</p>
+    </div>
+
+    <h2>1. 단순경비율 — 작은 사업자를 위한 단순 계산</h2>
+    <p>직전 연도 수입금액이 업종별 기준금액보다 적으면 단순경비율을 쓸 수 있습니다. 장부를 갖추지 않아도 되고, 업종별로 고시된 비율을 수입금액에 곱하면 필요경비가 나옵니다.</p>
+    <span class="formula">필요경비 = 수입금액 × 단순경비율</span>
+    <span class="formula">소득금액 = 수입금액 − 필요경비</span>
+    <p>예를 들어 수입금액 5,000만원, 단순경비율 60%라면 필요경비 3,000만원, 소득금액 <b>2,000만원</b>입니다. 여기에 소득공제를 적용해 세율을 매깁니다.</p>
+    <div class="notice">
+      <p><b>배율 적용:</b> 신규 개업 등 일정 요건에서는 단순경비율에 <b>배율(통상 2배)</b>을 적용합니다. 같은 업종이라도 개업 시점과 직전 연도 실적에 따라 경비율이 달라질 수 있으니, 첫해 신고에서는 홈택스 추계 계산 화면의 적용 비율을 확인하세요.</p>
+    </div>
+
+    <h2>2. 기준경비율 — 증빙이 먼저, 비율은 나머지에</h2>
+    <p>수입이 기준금액을 넘으면 기준경비율 대상입니다. 이때는 경비를 통째로 비율로 추정하지 않고, <b>증빙이 있는 주요경비</b>를 먼저 인정한 뒤 남은 금액에 기준경비율을 곱합니다.</p>
+    <span class="formula">필요경비 = 주요경비 + (수입금액 − 주요경비) × 기준경비율</span>
+    <p>주요경비는 ① 매입비용(세금계산서·계산서·카드·현금영수증) ② 임차료(원천징수영수증·계약서·송금 증빙) ③ 인건비(원천징수영수증·지급명세서)입니다. 증빙이 없으면 주요경비로 인정되지 않아 세금이 늘어납니다.</p>
+    <p>가정 예시: 수입 1억원, 증빙 있는 주요경비 3,000만원, 기준경비율 10%라면 필요경비는 3,000만 + 7,000만 × 10% = <b>3,700만원</b>, 소득금액은 6,300만원입니다. 같은 수입에서 단순경비율 60%였다면 소득금액이 4,000만원이므로, <b>증빙을 얼마나 챙겼는지가 세금을 가릅니다.</b></p>
+
+    <h2>3. 어떤 경비율을 쓰는지 확인하는 순서</h2>
+    <ol>
+      <li>사업자등록 업종코드를 확인합니다.</li>
+      <li>직전 연도 수입금액과 업종별 기준금액을 비교합니다(국세청 고시).</li>
+      <li>기준금액 이하면 단순경비율, 초과면 기준경비율이 기본입니다.</li>
+      <li>기준경비율 대상이면 주요경비 증빙을 모읍니다.</li>
+      <li>장부를 갖췄다면 추계가 아니라 <b>장부 신고</b>가 원칙입니다. 실제 경비가 경비율보다 많으면 장부 신고가 유리합니다.</li>
+    </ol>
+
+    <h2>4. 계산기에서는 어떻게 넣나</h2>
+    <p><a href="../income-tax/estimate/index.html">종합소득세 추정 계산기</a>는 수입금액과 <b>경비율 하나</b>로 계산하는 단순 모델입니다.</p>
+    <ul>
+      <li><b>단순경비율</b> 대상이면 고시된 비율을 그대로 넣으면 됩니다.</li>
+      <li><b>기준경비율</b> 대상이면, 주요경비를 반영한 결과와 같아지도록 <b>환산 경비율</b>을 넣어야 합니다. 위 예시(필요경비 3,700만 / 수입 1억)는 환산 37%입니다.</li>
+    </ul>
+    <p class="small muted">계산기는 참고용 추정입니다. 실제 신고는 홈택스의 추계소득금액 계산이나 세무 전문가 확인을 거치세요.</p>
+
+    <h2>5. 놓치기 쉬운 증빙</h2>
+    <ul class="checklist">
+      <li>카드·현금영수증으로 낸 사업용 매입 (개인카드라도 사업 관련이면 증빙)</li>
+      <li>사무실·창고 임차료와 관리비 (계약서·송금 내역)</li>
+      <li>직원·아르바이트 인건비 (원천징수영수증·지급명세서)</li>
+      <li>배달앱·오픈마켓 수수료 (정산서에 표시된 수수료)</li>
+      <li>4대보험 사업주 부담분</li>
+    </ul>
+
+    <div class="source">
+      <h3>적용 기준·근거</h3>
+      <dl>
+        <dt>법령</dt><dd>소득세법 제80조(추계신고), 제160조(장부의 비치·기록), 시행령 제143조(추계신고 시 필요경비 계산 — 단순경비율·기준경비율)</dd>
+        <dt>고시</dt><dd>국세청 업종별 단순경비율·기준경비율 고시(매년)</dd>
+        <dt>기준일</dt><dd>2026-12-17</dd>
+        <dt>최근 검증일</dt><dd>2026-12-17</dd>
+      </dl>
+      <p style="margin:0"><a href="../sources.html">근거 표 전체 보기 →</a></p>
+    </div>
+
+    <h2>자주 하는 질문</h2>
+    <div class="faq">
+      <details>
+        <summary>경비율을 내 마음대로 올릴 수 있나요?</summary>
+        <div class="a"><p>아니요. 업종 코드에 따른 고시 비율을 적용합니다. 임의로 다른 업종 비율을 쓰면 신고 내용이 사실과 달라져 가산세·경정 문제가 생길 수 있습니다.</p></div>
+      </details>
+      <details>
+        <summary>기준경비율인데 증빙이 하나도 없습니다.</summary>
+        <div class="a"><p>주요경비 없이 남은 금액에 기준경비율만 적용되므로 소득금액이 커집니다. 지금이라도 카드·계좌 내역에서 사업용 지출을 찾아 증빙을 확보하는 것이 가장 효과적인 절세입니다.</p></div>
+      </details>
+      <details>
+        <summary>장부를 쓰면 무조건 유리한가요?</summary>
+        <div class="a"><p>실제 경비가 경비율로 인정되는 금액보다 많으면 유리합니다. 반대로 경비가 적으면 추계가 나을 수 있습니다. 다만 일정 규모 이상이면 장부 작성·보관이 의무이므로, 복식부기 의무 여부를 함께 확인해야 합니다.</p></div>
+      </details>
+      <details>
+        <summary>단순경비율과 기준경비율 중 무엇이 유리한가요?</summary>
+        <div class="a"><p>일반적으로 같은 수입이면 단순경비율이 유리합니다. 그래서 기준금액을 넘으면 증빙으로 주요경비를 최대한 확보해 소득금액을 낮추는 것이 핵심입니다.</p></div>
+      </details>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2 style="margin-top:0">경비율 넣고 세금 미리 보기</h2>
+      <p>수입금액과 경비율을 넣으면 소득금액·예상 세액·지방소득세가 나옵니다. 3.3%로 낸 세금을 빼면 5월에 낼 금액도 확인됩니다.</p>
+      <p style="margin-bottom:0"><a class="btn primary" href="../income-tax/estimate/index.html" style="display:inline-block;padding:9px 16px;text-decoration:none">종합소득세 추정 계산하기 →</a></p>
+    </div>
+
+    <h2>이어서 읽기</h2>
+    <ul>
+      <li><a href="comprehensive-income-tax-filing.html">5월 종합소득세 합산·신고</a></li>
+      <li><a href="withholding-receipt.html">원천징수영수증 확인법</a></li>
+      <li><a href="yellow-umbrella-deduction.html">노란우산 소득공제</a></li>
+    </ul>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links">
+      <a href="../about.html">소개</a>
+      <a href="../sources.html">계산 근거·출처</a>
+      <a href="index.html">가이드 전체</a>
+      <a href="../privacy.html">개인정보처리방침</a>
+      <a href="../terms.html">이용약관</a>
+    </div>
+    <p class="disclaimer">세금셈 (가안) · 참고용 정보 · 세무 상담·대리 아님 · 기준일 2026-12-17</p>
+    <p class="disclaimer">제도 설명 페이지입니다. 개별 사안은 홈택스와 세무 전문가의 확인을 받으세요.</p>
+  </div>
+</footer>
+</body>
+</html>

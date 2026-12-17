@@ -17,6 +17,25 @@
 
 `about.html` `sources.html` `privacy.html` `terms.html` 은 사이트 소개와 근거·정책 페이지입니다.
 
+## 가이드 12편
+
+`guides/` 아래에 실무 가이드 12편과 목록 페이지가 있습니다.
+
+| 페이지 | 내용 |
+| --- | --- |
+| `guides/simplified-vat-eligibility.html` | 간이과세 기준·4,800만원 납부면제·1억 400만원 전환 |
+| `guides/simplified-vat-value-added-rate.html` | 업종별 부가가치율 표 (15·20·25·30·40%) |
+| `guides/vat-january-filing.html` | 1월 부가가치세 확정신고 절차·준비물 |
+| `guides/vat-july-prepaid.html` | 7월 예정부과 50%와 1월 정산 |
+| `guides/freelance-3-3-vs-8-8.html` | 3.3% 사업소득 vs 기타소득 8.8% |
+| `guides/withholding-receipt.html` | 원천징수영수증 발급·확인·5월 반영 |
+| `guides/expense-rate-simple-standard.html` | 단순경비율 vs 기준경비율 |
+| `guides/comprehensive-income-tax-filing.html` | 5월 종합소득세 합산·신고 |
+| `guides/yellow-umbrella-deduction.html` | 노란우산 소득공제 600·500·400·200만원 |
+| `guides/irp-pension-tax-credit.html` | IRP·연금저축 세액공제 900만원 |
+| `guides/business-tax-calendar.html` | 사업자 세금 달력 (월별) |
+| `guides/common-mistakes.html` | 자주 하는 실수 10가지 |
+
 ## 구조
 
 ```
@@ -28,6 +47,7 @@ assets/js/ui.js             포맷·이벤트·복사
 assets/js/tax-data.js       생성 파일 (직접 수정 금지)
 data/tax-rates-2026.json    세율·한도 원본
 sitemap.xml robots.txt ads.txt
+guides/                     실무 가이드 12편 + 목록
 ```
 
 세율은 `data/tax-rates-2026.json` 한 파일에서 관리하고 `tax-data.js`로 생성해 씁니다.
