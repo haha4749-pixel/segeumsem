@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세금셈 — 개인사업자·프리랜서 세금 계산기 (3.3%·간이과세·종합소득세)</title>
+<meta name="description" content="3.3% 실수령, 간이과세 부가세(일반과세 비교), 일반과세 역산, 종합소득세 추정, 노란우산·연금 절세까지. 계산 과정과 법령 근거를 함께 보여주는 참고용 세금 계산기.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://haha4749-pixel.github.io/segeumsem/">
+<link rel="stylesheet" href="assets/css/base.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "세금셈",
+  "description": "개인사업자·프리랜서를 위한 세금 계산기 모음. 계산 과정과 법령 근거 표시.",
+  "inLanguage": "ko-KR"
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">세금셈<span>.</span><small>근거까지 보여주는 세금 계산</small></a>
+    <nav class="nav" aria-label="도구 메뉴">
+      <a href="freelance/3-3/index.html">3.3%</a>
+      <a href="vat/simplified/index.html">간이과세</a>
+      <a href="vat/general/index.html">일반과세</a>
+      <a href="income-tax/estimate/index.html">종합소득세</a>
+      <a href="tax-saving/index.html">절세</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <span class="kicker">개인사업자 · 프리랜서 · 부업러</span>
+      <h1>숫자 하나 넣으면,<br>법 조항까지 보여주는 세금 계산기</h1>
+      <p class="lead">3.3% 실수령부터 간이과세 부가세, 종합소득세 추정까지. 가입 없이 30초 안에 결과를 보고, 그 숫자가 어디서 나왔는지 계산 과정과 근거 조항을 함께 확인하세요.</p>
+      <div class="dday">
+        <span>2026년 귀속 간이과세 확정신고</span>
+        <b>2027-01-25</b>
+        <span>까지</span>
+        <span class="badge warn" data-dday="2027-01-25"><b data-dday-value>D-39</b></span>
+      </div>
+      <p class="small muted" style="margin-top:6px">모든 계산은 브라우저 안에서만 이뤄집니다. 입력한 금액은 서버로 전송되지 않습니다.</p>
+    </section>
+
+    <div class="tool-grid">
+      <a class="tool-card" href="freelance/3-3/index.html">
+        <span class="arrow">→</span>
+        <h3>3.3% 실수령 계산기</h3>
+        <p>지급액에서 소득세 3%와 지방소득세 0.3%를 뺀 실수령액. 회차 합계와 8.8% 기타소득 비교까지.</p>
+      </a>
+      <a class="tool-card" href="vat/simplified/index.html">
+        <span class="arrow">→</span>
+        <h3>간이과세 부가세 계산기</h3>
+        <p>업종별 부가가치율로 납부세액을 구하고, 일반과세였다면 얼마인지 나란히 비교. 4,800만원 면제·1억 400만원 전환 판정.</p>
+      </a>
+      <a class="tool-card" href="vat/general/index.html">
+        <span class="arrow">→</span>
+        <h3>일반과세 부가세 계산기</h3>
+        <p>공급가액↔부가세 포함금액 양방향 계산, 매입세액 차감, 환급 여부와 신고서 기재값 정리.</p>
+      </a>
+      <a class="tool-card" href="income-tax/estimate/index.html">
+        <span class="arrow">→</span>
+        <h3>종합소득세 추정 계산기</h3>
+        <p>수입금액과 업종 경비율로 소득금액·예상 세액을 추정. 3.3%로 이미 낸 세금을 빼고 추가납부·환급액 계산.</p>
+      </a>
+      <a class="tool-card" href="tax-saving/index.html">
+        <span class="arrow">→</span>
+        <h3>절세 시뮬레이터</h3>
+        <p>노란우산공제(소득공제)와 연금계좌(세액공제)를 넣었을 때 실제로 줄어드는 세금을 한도까지 계산.</p>
+      </a>
+    </div>
+
+    <div class="ad-slot">광고 영역 (애드센스 승인 후 게재 예정 · 현재 광고 없음)</div>
+
+    <section class="card" aria-labelledby="diff-title">
+      <h2 id="diff-title">계산기마다 다른 점 세 가지</h2>
+      <ul>
+        <li><b>결과마다 적용 법령과 기준일</b> — 부가가치세법 제63조, 소득세법 제55조처럼 어느 조문에서 나온 숫자인지 함께 적습니다. 세법이 바뀌면 이 데이터만 고치면 됩니다.</li>
+        <li><b>계산 과정을 숨기지 않습니다</b> — 결과 아래 ‘계산 과정’을 펼치면 곱하고 빼는 순서가 그대로 나옵니다. 왜 이 금액인지 확인할 수 있습니다.</li>
+        <li><b>한 발 더</b> — 간이과세는 ‘일반과세였다면’ 비교를, 종합소득세는 ‘3.3%로 이미 낸 세금’을 빼서 실제 추가납부·환급액을 보여줍니다.</li>
+      </ul>
+    </section>
+
+    <h2>사업자 세금 일정 (2026년 귀속 기준)</h2>
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only">개인사업자 주요 세금 신고 일정</caption>
+        <thead><tr><th>시기</th><th>할 일</th><th>대상</th></tr></thead>
+        <tbody>
+          <tr><td>1월 25일</td><td>부가가치세 확정신고·납부</td><td>간이과세자(2026년 1~12월)</td></tr>
+          <tr><td>1월 31일</td><td>간이지급명세서(사업소득) 제출</td><td>전년 7~12월 지급분 · 대상인 경우</td></tr>
+          <tr><td>3월 10일</td><td>지급명세서 제출</td><td>원천징수한 근로·기타소득</td></tr>
+          <tr><td>5월 1~31일</td><td>종합소득세 확정신고·납부</td><td>개인사업자·프리랜서(성실신고는 6월 30일까지)</td></tr>
+          <tr><td>7월 25일</td><td>부가가치세 1기 확정신고 / 간이과세 예정부과 납부</td><td>일반과세자 / 간이과세자(직전 납부세액의 50%)</td></tr>
+          <tr><td>7월 31일</td><td>간이지급명세서(사업소득) 제출</td><td>1~6월 지급분 · 대상인 경우</td></tr>
+          <tr><td>7월 1일</td><td>간이과세 → 일반과세 전환</td><td>직전 연도 공급대가 1억 400만원 이상</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">일정은 부가가치세법 제49조·제66조·제67조, 소득세법 제70조를 기준으로 정리했습니다. 개인 사정(휴업·폐업·성실신고)에 따라 달라질 수 있습니다.</p>
+
+    <div class="source">
+      <h3>이 사이트의 세율 데이터</h3>
+      <dl>
+        <dt>기준일</dt><dd>2026-12-17</dd>
+        <dt>검증</dt><dd>국가법령정보센터 현행 조문 대조 (2026-12-17)</dd>
+        <dt>데이터</dt><dd><code>data/tax-rates-2026.json</code> — 세율·한도를 코드에서 분리해 개정 시 이 파일만 갱신</dd>
+        <dt>반영한 최신 개정</dt><dd>2026.12.2. 국회 의결 — 카드·현금영수증 발행세액공제 1.3%·연 1,000만원 우대를 2027.12.31.까지 연장(2028년부터 1%·500만원)</dd>
+      </dl>
+      <p style="margin:0"><a href="sources.html">계산 근거·출처 전체 보기 →</a></p>
+    </div>
+
+    <p class="disclaimer">
+      <b>참고용입니다.</b> 세금셈은 법령에 적힌 계산식을 그대로 옮겨 계산할 뿐, 개별 세무 상담이나 신고 대리를 하지 않습니다.
+      업종 구분·공제 요건·증빙에 따라 실제 세액은 달라질 수 있으니 신고 전 홈택스와 세무 전문가의 확인을 받으세요.
+    </p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links">
+      <a href="about.html">소개</a>
+      <a href="sources.html">계산 근거·출처</a>
+      <a href="privacy.html">개인정보처리방침</a>
+      <a href="terms.html">이용약관</a>
+    </div>
+    <p class="disclaimer">세금셈 (가안) · 개인사업자·프리랜서를 위한 참고용 세금 계산기 · 기준일 2026-12-17</p>
+    <p class="disclaimer">세무 상담·대리 아님 · 모든 계산은 브라우저에서 실행되며 입력값을 저장하지 않습니다.</p>
+  </div>
+</footer>
+
+<script src="assets/js/ui.js"></script>
+</body>
+</html>

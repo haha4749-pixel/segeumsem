@@ -1,0 +1,5 @@
+# 내부 작업용 파일 — 공개 사이트에 포함하지 않습니다.
+tools/
+{assets*/
+_drafts/
+.DS_Store

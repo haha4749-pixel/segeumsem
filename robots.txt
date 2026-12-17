@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 현재 주소: GitHub Pages 임시 배포. 자체 도메인 확정 시 이 줄을 실제 주소로 교체.
+Sitemap: https://haha4749-pixel.github.io/segeumsem/sitemap.xml
