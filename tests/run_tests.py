@@ -682,6 +682,23 @@ def main():
     elif os.path.exists(pages):
         print('SKIP: node 가 없어 화면 배선 테스트를 건너뜁니다.')
 
+    # 5) (0007) 1장 보고서·보고용 텍스트 테스트(tests/print-report.test.js) — 실제 HTML + assets/report/print-report.js
+    rep = os.path.join(ROOT, 'tests', 'print-report.test.js')
+    if node and os.path.exists(rep):
+        p = subprocess.run([node, rep], capture_output=True, timeout=300)
+        lines = p.stdout.decode('utf-8', 'replace').splitlines()
+        np_ = sum(1 for ln in lines if ln.startswith('PASS '))
+        nf = [ln for ln in lines if ln.startswith('FAIL ')]
+        passed += np_
+        failed += len(nf)
+        fails.extend('[보고서] ' + ln[5:] for ln in nf)
+        if p.returncode != 0 and not nf:
+            failed += 1
+            fails.append('[보고서] print-report.test.js 실행 오류: ' + p.stderr.decode('utf-8', 'replace')[:500])
+        print('1장 보고서 테스트: 통과 %d / 실패 %d' % (np_, len(nf)))
+    elif os.path.exists(rep):
+        print('SKIP: node 가 없어 1장 보고서 테스트를 건너뜁니다.')
+
     for f in fails:
         print('FAIL', f)
     print('결과: 통과 %d / 실패 %d / 건너뜀 %d' % (passed, failed, skipped))

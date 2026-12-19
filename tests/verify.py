@@ -229,15 +229,33 @@ def main(argv):
     seg = next((t for t in wdata['tools'] if t.get('id') == 'segeumsem'), {})
     check('트랭2 위젯: 허브 0005 사본(세금셈 관련 목록 = 2·3·5·4호)', seg.get('related') == ['import-margin-calc', 'label-quote-tools', 'delivery-margin-calc', 'food-cost-calc'], str(seg.get('related')))
 
+    # 3-9) 0007 1장 보고서(인쇄·PDF)·보고용 텍스트: 계산기 8쪽에만, 폼 바로 뒤 칸 + CSS + page-*.js 다음 스크립트
+    rep_bad = []
+    for p in CALC_PAGES:
+        src = read(p)
+        pre = re.search(r'<link rel="stylesheet" href="([^"]*)assets/related/related-tools\.css">', src)
+        pre = pre.group(1) if pre else '?'
+        seq = re.findall(r'<script src="([^"]+)"', src)
+        pi = [i for i, s in enumerate(seq) if re.search(r'assets/js/page-[\w-]+\.js$', s)]
+        if src.count('data-print-report') != 1 or src.find('id="report-bar"') < src.find('</form>') or \
+                ('<link rel="stylesheet" href="%sassets/report/print-report.css">' % pre) not in src or \
+                not pi or seq[pi[0] + 1:pi[0] + 2] != [pre + 'assets/report/print-report.js']:
+            rep_bad.append(p)
+    rep_leak = [f for f in files if f.endswith('.html') and f not in CALC_PAGES and 'print-report' in read(f)]
+    rcss = read('assets/report/print-report.css') if os.path.exists(os.path.join(ROOT, 'assets', 'report', 'print-report.css')) else ''
+    check('0007 1장 보고서: 계산기 8쪽 연결(칸·CSS·스크립트 순서), 다른 페이지에는 없음', not rep_bad and not rep_leak, '; '.join(rep_bad + rep_leak))
+    check('0007 1장 보고서 CSS: A4 1장(@page)·시트만 인쇄·외부 리소스 없음', '@page { size: A4 portrait; margin: 12mm; }' in rcss and
+          'html.pr-ready body > *:not(.pr-sheet)' in rcss and re.search(r'@import|url\(', rcss) is None)
+
     # 4) JS 외부 요청·저장 금지
     js_bad = []
     for f in files:
-        if (f.startswith('assets/js/') or f.startswith('assets/related/')) and f.endswith('.js'):
+        if (f.startswith('assets/js/') or f.startswith('assets/related/') or f.startswith('assets/report/')) and f.endswith('.js'):
             src = read(f)
             for pat in (r'\bfetch\s*\(', r'XMLHttpRequest', r'sendBeacon', r'WebSocket', r'localStorage', r'sessionStorage', r'document\.cookie', r'\beval\s*\(', r'new Function'):
                 if re.search(pat, src):
                     js_bad.append('%s: %s' % (f, pat))
-    check('assets/js·assets/related 외부 요청·저장·eval 없음', not js_bad, '; '.join(js_bad))
+    check('assets/js·assets/related·assets/report 외부 요청·저장·eval 없음', not js_bad, '; '.join(js_bad))
     core = read('assets/js/calc-core.js')
     check('calc-core.js DOM 의존 없음', not re.search(r'\bdocument\.|\bwindow\.', core.split("factory();", 1)[-1]))
     for fn in ('vatTypeCompare', 'expenseRateEstimate', 'taxChecklist'):
