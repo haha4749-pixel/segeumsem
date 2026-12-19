@@ -111,6 +111,8 @@
         'https://haha4749-pixel.github.io/segeumsem/vat/compare/'
       ].join('\n');
     }
+    // 결과 한 줄 복사 카드(카톡·메모에 바로 붙여넣기)
+    UI.setLine('간이 vs 일반(' + r.year + '년): 연 매출 ' + UI.fmt(r.supply) + '원 → 간이 ' + UI.fmt(r.simplifiedPayable) + '원 / 일반 ' + gLabel + ' · ' + head + ' (세금셈 · 참고용)');
   }
 
   UI.bindExamples(form);

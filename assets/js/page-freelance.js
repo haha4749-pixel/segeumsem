@@ -94,6 +94,9 @@
         (count > 1 ? '\n연간(' + count + '회) 실수령 ' + UI.fmt(r.annual.net) + '원' : '') +
         '\n(세금셈 · 기준일 2026-12-17 · 참고용)';
     }
+    // 결과 한 줄 복사 카드(카톡·메모에 바로 붙여넣기)
+    UI.setLine('3.3% 실수령: 지급액 ' + UI.fmt(p.gross) + '원 → 실수령 ' + UI.fmt(p.net) + '원(원천징수 ' + UI.fmt(p.withheld) + '원)' +
+      (count > 1 ? ' · 연 ' + count + '회 실수령 ' + UI.fmt(r.annual.net) + '원' : '') + ' (세금셈 · 참고용)');
   }
 
   UI.bindExamples(form);

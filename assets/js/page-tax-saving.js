@@ -88,6 +88,9 @@
         '총부담 ' + UI.fmt(r.before.total) + '원 → ' + UI.fmt(r.after.total) + '원 (절세 ' + UI.fmt(saved) + '원)\n' +
         '(세금셈 · 기준일 2026-12-17 · 추정치)';
     }
+    // 결과 한 줄 복사 카드(카톡·메모에 바로 붙여넣기)
+    UI.setLine('절세 시뮬레이션: 노란우산 ' + UI.fmt(yy) + '원 + 연금계좌 ' + UI.fmt(pension) + '원 → 세금 ' + UI.fmt(saved) + '원 감소(총부담 ' +
+      UI.fmt(r.before.total) + '원 → ' + UI.fmt(r.after.total) + '원) (세금셈 · 추정치)');
   }
 
   UI.bindExamples(form);

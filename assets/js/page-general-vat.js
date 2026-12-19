@@ -114,6 +114,9 @@
         (isRefund ? '환급세액 ' : '납부세액 ') + UI.fmt(isRefund ? r.refund : r.payable) + '원\n' +
         '(세금셈 · 기준일 2026-12-17 · 참고용)';
     }
+    // 결과 한 줄 복사 카드(카톡·메모에 바로 붙여넣기)
+    UI.setLine('일반과세 부가세(' + year + '년): 공급가액 ' + UI.fmt(r.sale.net) + '원 · 매입세액 ' + UI.fmt(r.inputTax) + '원 → ' +
+      (isRefund ? '환급세액 ' : '납부세액 ') + UI.fmt(isRefund ? r.refund : r.payable) + '원 (세금셈 · 참고용)');
   }
 
   UI.bindExamples(form);

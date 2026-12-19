@@ -8,6 +8,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://haha4749-pixel.github.io/segeumsem/income-tax/estimate/">
 <link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/related/related-tools.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -48,7 +49,7 @@
             <label for="revenue">연 수입금액</label>
             <span class="hint">1년 총매출(부가세 제외).</span>
             <div class="input-wrap">
-              <input type="number" id="revenue" name="revenue" inputmode="numeric" min="0" step="100000" value="50000000">
+              <input type="text" id="revenue" name="revenue" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="50,000,000">
               <span class="unit">원</span>
             </div>
           </div>
@@ -56,7 +57,7 @@
             <label for="expense-rate">경비율 <span class="badge">예시값</span></label>
             <span class="hint">국세청 고시 업종별 경비율(단순·기준)을 확인해 넣으세요. 아래 값은 예시일 뿐입니다.</span>
             <div class="input-wrap">
-              <input type="number" id="expense-rate" name="expense-rate" inputmode="decimal" min="0" max="99" step="0.5" value="60">
+              <input type="text" id="expense-rate" name="expense-rate" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="dec" value="60">
               <span class="unit">%</span>
             </div>
           </div>
@@ -91,7 +92,7 @@
             <label for="yellow-umbrella">노란우산공제 납입액</label>
             <span class="hint">연 납입액. 소득금액 구간별 한도까지만 공제됩니다.</span>
             <div class="input-wrap">
-              <input type="number" id="yellow-umbrella" name="yellow-umbrella" inputmode="numeric" min="0" step="100000" value="0">
+              <input type="text" id="yellow-umbrella" name="yellow-umbrella" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="0">
               <span class="unit">원</span>
             </div>
           </div>
@@ -99,7 +100,7 @@
             <label for="pension">연금계좌 납입액 (연금저축+IRP)</label>
             <span class="hint">연 900만원 한도. 세액공제로 계산됩니다.</span>
             <div class="input-wrap">
-              <input type="number" id="pension" name="pension" inputmode="numeric" min="0" step="100000" value="0">
+              <input type="text" id="pension" name="pension" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="0">
               <span class="unit">원</span>
             </div>
           </div>
@@ -109,7 +110,7 @@
           <label for="withheld">이미 낸 3.3% 원천징수액 (선택)</label>
           <span class="hint">원천징수영수증의 소득세+지방소득세 합계. 넣으면 최종 추가납부·환급액을 계산합니다.</span>
           <div class="input-wrap">
-            <input type="number" id="withheld" name="withheld" inputmode="numeric" min="0" step="1000" value="0">
+            <input type="text" id="withheld" name="withheld" inputmode="numeric" autocomplete="off" enterkeyhint="done" data-num="won" value="0">
             <span class="unit">원</span>
           </div>
         </div>
@@ -127,6 +128,10 @@
         <button type="button" class="btn" data-copy="#copy-src">결과 복사</button>
       </div>
       <div id="copy-src" hidden></div>
+      <div class="copy-card" data-copy-card>
+        <p class="copy-line" id="copy-line" aria-live="polite" data-empty="1">값을 넣으면 카톡·메모에 붙여넣을 한 줄 요약이 여기에 나옵니다.</p>
+        <button type="button" class="btn btn-copy-line" id="copy-line-btn" data-copy="#copy-line" disabled>한 줄 복사</button>
+      </div>
     </form>
 
     <div class="nextstep">
@@ -218,6 +223,14 @@
   </div>
 </main>
 
+<!-- 트랙2 관련 도구(허브 위젯 assets/related/related-tools.js). 다른 도구가 공개되기 전에는 칸 전체가 숨겨짐 -->
+<section class="related" id="related-tools" data-related-tools data-current="segeumsem" data-hide-predeploy hidden>
+  <div class="wrap">
+    <h2>함께 쓰면 좋은 실무 도구</h2>
+    <ul></ul>
+  </div>
+</section>
+
 <footer class="site-footer">
   <div class="wrap">
     <div class="links">
@@ -235,5 +248,6 @@
 <script src="../../assets/js/calc-core.js"></script>
 <script src="../../assets/js/ui.js"></script>
 <script src="../../assets/js/page-income-tax.js"></script>
+<script src="../../assets/related/related-tools.js" defer></script>
 </body>
 </html>

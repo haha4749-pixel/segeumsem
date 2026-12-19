@@ -8,6 +8,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://haha4749-pixel.github.io/segeumsem/freelance/3-3/">
 <link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/related/related-tools.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -47,7 +48,7 @@
         <label for="gross">지급액 (세전)</label>
         <span class="hint">계약서·세금계산서에 적힌 금액. 부가세가 별도라면 부가세를 뺀 공급가액을 넣으세요.</span>
         <div class="input-wrap">
-          <input type="number" id="gross" name="gross" inputmode="numeric" min="0" step="1000" value="3000000" placeholder="3000000">
+          <input type="text" id="gross" name="gross" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="3,000,000" placeholder="3,000,000">
           <span class="unit">원</span>
         </div>
       </div>
@@ -55,7 +56,7 @@
         <label for="count">연간 지급 횟수</label>
         <span class="hint">회차마다 똑같은 금액을 받는다고 가정합니다. 매번 원천징수하므로 회차 단위로 계산합니다.</span>
         <div class="input-wrap">
-          <input type="number" id="count" name="count" inputmode="numeric" min="1" max="60" step="1" value="1">
+          <input type="text" id="count" name="count" inputmode="numeric" autocomplete="off" enterkeyhint="done" data-num="int" value="1">
           <span class="unit">회</span>
         </div>
       </div>
@@ -77,6 +78,10 @@
         
       </div>
       <div id="copy-src" hidden></div>
+      <div class="copy-card" data-copy-card>
+        <p class="copy-line" id="copy-line" aria-live="polite" data-empty="1">값을 넣으면 카톡·메모에 붙여넣을 한 줄 요약이 여기에 나옵니다.</p>
+        <button type="button" class="btn btn-copy-line" id="copy-line-btn" data-copy="#copy-line" disabled>한 줄 복사</button>
+      </div>
     </form>
 
     <div class="nextstep">
@@ -156,6 +161,14 @@
   </div>
 </main>
 
+<!-- 트랙2 관련 도구(허브 위젯 assets/related/related-tools.js). 다른 도구가 공개되기 전에는 칸 전체가 숨겨짐 -->
+<section class="related" id="related-tools" data-related-tools data-current="segeumsem" data-hide-predeploy hidden>
+  <div class="wrap">
+    <h2>함께 쓰면 좋은 실무 도구</h2>
+    <ul></ul>
+  </div>
+</section>
+
 <footer class="site-footer">
   <div class="wrap">
     <div class="links">
@@ -173,5 +186,6 @@
 <script src="../../assets/js/calc-core.js"></script>
 <script src="../../assets/js/ui.js"></script>
 <script src="../../assets/js/page-freelance.js"></script>
+<script src="../../assets/related/related-tools.js" defer></script>
 </body>
 </html>

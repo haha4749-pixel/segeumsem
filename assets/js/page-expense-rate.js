@@ -136,6 +136,9 @@
         'https://haha4749-pixel.github.io/segeumsem/income-tax/expense-rate/'
       ].filter(Boolean).join('\n');
     }
+    // 결과 한 줄 복사 카드(카톡·메모에 바로 붙여넣기)
+    UI.setLine('경비율 추정: 수입 ' + UI.fmt(r.revenue) + '원 · ' + methodLabel + ' → 소득금액 ' + UI.fmt(r.income) + '원 · 총부담 ' + UI.fmt(d.total) + '원' +
+      (r.noBookPenalty ? ' · 무기장가산세 약 ' + UI.fmt(r.noBookPenalty) + '원' : '') + ' (세금셈 · 참고용)');
   }
 
   UI.bindExamples(form);

@@ -8,6 +8,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://haha4749-pixel.github.io/segeumsem/tax-saving/">
 <link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/related/related-tools.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -47,7 +48,7 @@
           <label for="income-amount">종합소득금액 (사업소득금액)</label>
           <span class="hint">수입금액이 아니라 <b>경비를 뺀 소득금액</b>입니다. 종합소득세 계산기의 ‘사업소득금액’을 넣으세요.</span>
           <div class="input-wrap">
-            <input type="number" id="income-amount" name="income-amount" inputmode="numeric" min="0" step="100000" value="30000000">
+            <input type="text" id="income-amount" name="income-amount" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="30,000,000">
             <span class="unit">원</span>
           </div>
         </div>
@@ -81,7 +82,7 @@
             <label for="yellow-umbrella">노란우산공제 납입액</label>
             <span class="hint" id="yy-hint">연 납입액 (한도는 소득금액 구간별 600·500·400·200만원)</span>
             <div class="input-wrap">
-              <input type="number" id="yellow-umbrella" name="yellow-umbrella" inputmode="numeric" min="0" step="100000" value="3000000">
+              <input type="text" id="yellow-umbrella" name="yellow-umbrella" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="3,000,000">
               <span class="unit">원</span>
             </div>
           </div>
@@ -89,7 +90,7 @@
             <label for="pension">연금계좌 납입액 (연금저축+IRP)</label>
             <span class="hint">연 900만원 한도. 납입액의 15% 또는 12% 세액공제.</span>
             <div class="input-wrap">
-              <input type="number" id="pension" name="pension" inputmode="numeric" min="0" step="100000" value="3000000">
+              <input type="text" id="pension" name="pension" inputmode="numeric" autocomplete="off" enterkeyhint="done" data-num="won" value="3,000,000">
               <span class="unit">원</span>
             </div>
           </div>
@@ -108,6 +109,10 @@
         <button type="button" class="btn" data-copy="#copy-src">결과 복사</button>
       </div>
       <div id="copy-src" hidden></div>
+      <div class="copy-card" data-copy-card>
+        <p class="copy-line" id="copy-line" aria-live="polite" data-empty="1">값을 넣으면 카톡·메모에 붙여넣을 한 줄 요약이 여기에 나옵니다.</p>
+        <button type="button" class="btn btn-copy-line" id="copy-line-btn" data-copy="#copy-line" disabled>한 줄 복사</button>
+      </div>
     </form>
 
     <div class="nextstep">
@@ -187,6 +192,14 @@
   </div>
 </main>
 
+<!-- 트랙2 관련 도구(허브 위젯 assets/related/related-tools.js). 다른 도구가 공개되기 전에는 칸 전체가 숨겨짐 -->
+<section class="related" id="related-tools" data-related-tools data-current="segeumsem" data-hide-predeploy hidden>
+  <div class="wrap">
+    <h2>함께 쓰면 좋은 실무 도구</h2>
+    <ul></ul>
+  </div>
+</section>
+
 <footer class="site-footer">
   <div class="wrap">
     <div class="links">
@@ -204,5 +217,6 @@
 <script src="../assets/js/calc-core.js"></script>
 <script src="../assets/js/ui.js"></script>
 <script src="../assets/js/page-tax-saving.js"></script>
+<script src="../assets/related/related-tools.js" defer></script>
 </body>
 </html>

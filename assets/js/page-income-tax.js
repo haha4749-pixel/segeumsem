@@ -97,6 +97,9 @@
         (withheld > 0 ? '\n기납부 ' + UI.fmt(withheld) + '원 → ' + (r.settlement < 0 ? '환급 ' : '추가납부 ') + UI.fmt(Math.abs(r.settlement)) + '원' : '') +
         '\n(세금셈 · 기준일 2026-12-17 · 추정치)';
     }
+    // 결과 한 줄 복사 카드(카톡·메모에 바로 붙여넣기)
+    UI.setLine('종합소득세 추정: 수입 ' + UI.fmt(r.revenue) + '원 · 경비율 ' + UI.pct(r.expenseRate, 1) + ' → 총부담 ' + UI.fmt(d.total) + '원' +
+      (withheld > 0 ? ' · 기납부 ' + UI.fmt(withheld) + '원 → ' + (r.settlement < 0 ? '환급 ' : '추가납부 ') + UI.fmt(Math.abs(r.settlement)) + '원' : '') + ' (세금셈 · 추정치)');
   }
 
   UI.bindExamples(form);

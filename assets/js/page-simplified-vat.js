@@ -132,6 +132,10 @@
         '\n일반과세였다면 ' + UI.fmt(r.general.payable) + '원' +
         '\n(세금셈 · 기준일 2026-12-17 · 참고용)';
     }
+    // 결과 한 줄 복사 카드(카톡·메모에 바로 붙여넣기)
+    UI.setLine('간이과세 부가세(' + year + '년): 연 공급대가 ' + UI.fmt(r.supply) + '원 · 부가가치율 ' + UI.pct(r.valueAddedRate, 0) +
+      ' → 납부세액(추정) ' + UI.fmt(r.payable) + '원' + (r.exempt ? '(4,800만원 미만 납부면제, 신고 필요)' : '') +
+      ' · 일반과세였다면 ' + UI.fmt(r.general.payable) + '원 (세금셈 · 참고용)');
   }
 
   UI.bindExamples(form);

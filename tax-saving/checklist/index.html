@@ -8,6 +8,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://haha4749-pixel.github.io/segeumsem/tax-saving/checklist/">
 <link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/related/related-tools.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -50,12 +51,12 @@
           <div class="field">
             <label for="income">사업소득금액 (수입 − 경비)</label>
             <span class="hint">모르면 <a href="../../income-tax/expense-rate/index.html">경비율 계산기</a>의 소득금액을 넣으세요.</span>
-            <div class="input-wrap"><input type="number" id="income" name="income" inputmode="numeric" min="0" step="1000000" value="30000000"><span class="unit">원</span></div>
+            <div class="input-wrap"><input type="text" id="income" name="income" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="30,000,000"><span class="unit">원</span></div>
           </div>
           <div class="field">
             <label for="revenue">올해 매출 (부가세 포함)</label>
             <span class="hint">과세유형 판정용 연 공급대가.</span>
-            <div class="input-wrap"><input type="number" id="revenue" name="revenue" inputmode="numeric" min="0" step="1000000" value="60000000"><span class="unit">원</span></div>
+            <div class="input-wrap"><input type="text" id="revenue" name="revenue" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="60,000,000"><span class="unit">원</span></div>
           </div>
         </div>
 
@@ -63,7 +64,7 @@
           <div class="field">
             <label for="prev-revenue">직전 연도 수입금액</label>
             <span class="hint">기장의무·무기장가산세 판단 기준.</span>
-            <div class="input-wrap"><input type="number" id="prev-revenue" name="prev-revenue" inputmode="numeric" min="0" step="1000000" value="55000000"><span class="unit">원</span></div>
+            <div class="input-wrap"><input type="text" id="prev-revenue" name="prev-revenue" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="55,000,000"><span class="unit">원</span></div>
           </div>
           <div class="field">
             <label for="group">업종 구분</label>
@@ -96,17 +97,17 @@
         <div class="row two">
           <div class="field">
             <label for="yy">올해 노란우산 납입액</label>
-            <div class="input-wrap"><input type="number" id="yy" name="yy" inputmode="numeric" min="0" step="100000" value="1000000"><span class="unit">원</span></div>
+            <div class="input-wrap"><input type="text" id="yy" name="yy" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="1,000,000"><span class="unit">원</span></div>
           </div>
           <div class="field">
             <label for="pension">올해 연금저축·IRP 납입액</label>
-            <div class="input-wrap"><input type="number" id="pension" name="pension" inputmode="numeric" min="0" step="100000" value="0"><span class="unit">원</span></div>
+            <div class="input-wrap"><input type="text" id="pension" name="pension" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="0"><span class="unit">원</span></div>
           </div>
         </div>
 
         <div class="field">
           <label for="card">카드·현금영수증 매출 (발행금액)</label>
-          <div class="input-wrap"><input type="number" id="card" name="card" inputmode="numeric" min="0" step="1000000" value="10000000"><span class="unit">원</span></div>
+          <div class="input-wrap"><input type="text" id="card" name="card" inputmode="numeric" autocomplete="off" enterkeyhint="done" data-num="won" value="10,000,000"><span class="unit">원</span></div>
         </div>
       </div>
 
@@ -116,6 +117,10 @@
         <button type="button" class="btn" data-copy="#copy-src">결과 복사</button>
       </div>
       <div id="copy-src" hidden></div>
+      <div class="copy-card" data-copy-card>
+        <p class="copy-line" id="copy-line" aria-live="polite" data-empty="1">값을 넣으면 카톡·메모에 붙여넣을 한 줄 요약이 여기에 나옵니다.</p>
+        <button type="button" class="btn btn-copy-line" id="copy-line-btn" data-copy="#copy-line" disabled>한 줄 복사</button>
+      </div>
     </form>
 
     <div class="ad-slot">광고 영역 (애드센스 승인 후 게재 예정 · 현재 광고 없음)</div>
@@ -152,6 +157,14 @@
   </div>
 </main>
 
+<!-- 트랙2 관련 도구(허브 위젯 assets/related/related-tools.js). 다른 도구가 공개되기 전에는 칸 전체가 숨겨짐 -->
+<section class="related" id="related-tools" data-related-tools data-current="segeumsem" data-hide-predeploy hidden>
+  <div class="wrap">
+    <h2>함께 쓰면 좋은 실무 도구</h2>
+    <ul></ul>
+  </div>
+</section>
+
 <footer class="site-footer">
   <div class="wrap">
     <div class="links">
@@ -169,5 +182,6 @@
 <script src="../../assets/js/calc-core.js"></script>
 <script src="../../assets/js/ui.js"></script>
 <script src="../../assets/js/page-checklist.js"></script>
+<script src="../../assets/related/related-tools.js" defer></script>
 </body>
 </html>

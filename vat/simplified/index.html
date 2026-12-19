@@ -8,6 +8,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://haha4749-pixel.github.io/segeumsem/vat/simplified/">
 <link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/related/related-tools.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -53,7 +54,7 @@
           <label for="supply">연 공급대가 (부가세 포함)</label>
           <span class="hint">1년(1.1~12.31) 동안 받은 매출 전액. 부가세가 포함된 금액입니다.</span>
           <div class="input-wrap">
-            <input type="number" id="supply" name="supply" inputmode="numeric" min="0" step="10000" value="60000000">
+            <input type="text" id="supply" name="supply" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="60,000,000">
             <span class="unit">원</span>
           </div>
         </div>
@@ -62,7 +63,7 @@
           <label for="purchase">매입 공급대가 (세금계산서·카드매출전표 등 수취분)</label>
           <span class="hint">공제는 매입액의 0.5%입니다. 접대비·비영업용 승용차처럼 불공제 매입은 빼세요.</span>
           <div class="input-wrap">
-            <input type="number" id="purchase" name="purchase" inputmode="numeric" min="0" step="10000" value="20000000">
+            <input type="text" id="purchase" name="purchase" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="20,000,000">
             <span class="unit">원</span>
           </div>
         </div>
@@ -71,7 +72,7 @@
           <label for="card">카드·현금영수증 매출 (발행금액)</label>
           <span class="hint">소비자에게 카드·현금영수증으로 받은 과세매출. 발행금액(부가세 포함) 기준입니다.</span>
           <div class="input-wrap">
-            <input type="number" id="card" name="card" inputmode="numeric" min="0" step="10000" value="40000000">
+            <input type="text" id="card" name="card" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="40,000,000">
             <span class="unit">원</span>
           </div>
         </div>
@@ -81,7 +82,7 @@
             <label for="etax">전자세금계산서 발급 건수</label>
             <span class="hint">건당 200원, 연 100만원 한도. 영수증 발급 대상(직전 4,800만원 미만)은 제외.</span>
             <div class="input-wrap">
-              <input type="number" id="etax" name="etax" inputmode="numeric" min="0" step="1" value="0">
+              <input type="text" id="etax" name="etax" inputmode="numeric" autocomplete="off" enterkeyhint="done" data-num="int" value="0">
               <span class="unit">건</span>
             </div>
           </div>
@@ -111,6 +112,10 @@
         <button type="button" class="btn" data-copy="#copy-src">결과 복사</button>
       </div>
       <div id="copy-src" hidden></div>
+      <div class="copy-card" data-copy-card>
+        <p class="copy-line" id="copy-line" aria-live="polite" data-empty="1">값을 넣으면 카톡·메모에 붙여넣을 한 줄 요약이 여기에 나옵니다.</p>
+        <button type="button" class="btn btn-copy-line" id="copy-line-btn" data-copy="#copy-line" disabled>한 줄 복사</button>
+      </div>
     </form>
 
     <div class="nextstep">
@@ -192,6 +197,14 @@
   </div>
 </main>
 
+<!-- 트랙2 관련 도구(허브 위젯 assets/related/related-tools.js). 다른 도구가 공개되기 전에는 칸 전체가 숨겨짐 -->
+<section class="related" id="related-tools" data-related-tools data-current="segeumsem" data-hide-predeploy hidden>
+  <div class="wrap">
+    <h2>함께 쓰면 좋은 실무 도구</h2>
+    <ul></ul>
+  </div>
+</section>
+
 <footer class="site-footer">
   <div class="wrap">
     <div class="links">
@@ -209,5 +222,6 @@
 <script src="../../assets/js/calc-core.js"></script>
 <script src="../../assets/js/ui.js"></script>
 <script src="../../assets/js/page-simplified-vat.js"></script>
+<script src="../../assets/related/related-tools.js" defer></script>
 </body>
 </html>

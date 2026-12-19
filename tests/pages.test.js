@@ -6,6 +6,7 @@
  *   1) 경비율 페이지 '국세청 계산례 4,500만원' 버튼 → 940908 적용, 소득금액 11,750,000원(이전 입력 상태와 무관)
  *   2) 절세 체크리스트 인적용역 체크 → 직전 3,000만원 프리랜서는 단순경비율 안내, 기장의무는 다군 고정
  *   3) 모든 계산기 페이지의 예시 버튼: 업종·옵션을 바꿔 둔 상태에서 눌러도 새로 연 페이지와 같은 결과
+ *   4) (0003) 모바일 숫자 입력(콤마·원·만/억·전각 숫자), 결과 한 줄 복사 카드, 트랭2 관련 도구 위젯(배포 전 숨김)
  *
  * 실행: node tests/pages.test.js   (python3 tests/run_tests.py 가 함께 실행)
  */
@@ -61,6 +62,11 @@ function makeDocument(html) {
     this.style = {};
   }
   El.prototype.getAttribute = function (k) { return k in this.attrs ? this.attrs[k] : null; };
+  El.prototype.hasAttribute = function (k) { return k in this.attrs; };
+  // 관련 도구 위젯이 만드는 노드(li·a·span)를 담기 위한 최소 트리
+  El.prototype.appendChild = function (c) { (this.kids = this.kids || []).push(c); c.parentNode = this; return c; };
+  El.prototype.removeChild = function (c) { const i = (this.kids || []).indexOf(c); if (i >= 0) this.kids.splice(i, 1); return c; };
+  Object.defineProperty(El.prototype, 'firstChild', { get() { return (this.kids && this.kids[0]) || null; } });
   El.prototype.setAttribute = function (k, v) { this.attrs[k] = String(v); };
   El.prototype.addEventListener = function (t, fn) { (this.listeners[t] = this.listeners[t] || []).push(fn); };
   El.prototype.dispatchEvent = function (ev) {
@@ -71,7 +77,15 @@ function makeDocument(html) {
     return !ev.defaultPrevented;
   };
   El.prototype.click = function () { this.dispatchEvent(new Ev('click', { bubbles: true })); };
-  El.prototype.querySelector = function (sel) { return query(sel, this)[0] || null; };
+  El.prototype.querySelector = function (sel) {
+    const hit = query(sel, this)[0];
+    if (hit) return hit;
+    if (/^\w+$/.test(sel)) { // 스크립트가 만든 자식 노드에서 태그 이름으로 찾기
+      const stack = (this.kids || []).slice();
+      while (stack.length) { const k = stack.shift(); if (k.tagName === sel.toUpperCase()) return k; if (k.kids) stack.push(...k.kids); }
+    }
+    return null;
+  };
   El.prototype.querySelectorAll = function (sel) { return query(sel, this); };
   Object.defineProperty(El.prototype, 'value', {
     get() {
@@ -128,6 +142,7 @@ function makeDocument(html) {
       el.textContent = decode(html.slice(end, close).replace(/<[^>]+>/g, '')).trim();
     }
     if (tag === 'form') { el.end = formEnd; formEl = el; }
+    if (tag === 'section' && 'data-related-tools' in attrs) el.end = html.indexOf('</section>', end);
     all.push(el);
     if (attrs.id) byId[attrs.id] = el;
   }
@@ -157,11 +172,13 @@ function makeDocument(html) {
     querySelector: sel => query(sel, null)[0] || null,
     querySelectorAll: sel => query(sel, null),
     addEventListener: (t, fn) => { (docListeners[t] = docListeners[t] || []).push(fn); },
-    createElement: () => new El('div', {}, -1, -1),
+    createElement: tag => { const e = new El(String(tag || 'div').toLowerCase(), {}, -1, -1); e.ownerDocument = doc; return e; },
+    createTextNode: t => ({ nodeType: 3, textContent: String(t) }),
     body: { appendChild() {}, removeChild() {} },
     _all: all,
     _form: () => formEl
   };
+  all.forEach(e => { e.ownerDocument = doc; });
   return doc;
 }
 
@@ -177,7 +194,7 @@ function openPage(rel) {
   for (const s of srcs) vm.runInContext(fs.readFileSync(s, 'utf8'), ctx, { filename: path.relative(ROOT, s) });
   const $ = id => doc.getElementById(id);
   return {
-    doc, $,
+    doc, $, ctx, html,
     render() { const f = doc._form(); f.dispatchEvent(new Ev('submit', { bubbles: false })); return ($('copy-src') && $('copy-src').textContent) || ($('result') && $('result').innerHTML) || ''; },
     // 사용자가 직접 바꾸는 것처럼: 값 설정 + input/change 이벤트
     set(id, v) {
@@ -268,6 +285,105 @@ for (const rel of PAGES) {
       got === want ? '' : '새 페이지와 결과 다름');
   }
 }
+
+// ------------------------------------------------------------ 4) (0003) 모바일 입력·한 줄 복사 카드·관련 도구 위젯
+// 페이지별 주 입력칸(비우면 '입력하면 계산' 안내가 나오는 칸). 체크리스트는 항상 계산하므로 없음
+const MAIN = { 'freelance/3-3/index.html': 'gross', 'vat/simplified/index.html': 'supply', 'vat/general/index.html': 'amount',
+  'vat/compare/index.html': 'supply', 'income-tax/estimate/index.html': 'revenue', 'income-tax/expense-rate/index.html': 'revenue',
+  'tax-saving/index.html': 'income-amount' };
+for (const rel of PAGES) {
+  const p = openPage(rel);
+  // 숫자칸: type=text + inputmode + enterkeyhint + data-num, 마지막 칸만 done
+  const nums = p.doc._all.filter(e => e.tagName === 'INPUT' && e.getAttribute('data-num') !== null);
+  const badNum = nums.filter(e => e.type !== 'text' || ['numeric', 'decimal'].indexOf(e.getAttribute('inputmode')) < 0 ||
+    ['next', 'done'].indexOf(e.getAttribute('enterkeyhint')) < 0 || ['won', 'dec', 'int'].indexOf(e.getAttribute('data-num')) < 0);
+  const dones = nums.filter(e => e.getAttribute('enterkeyhint') === 'done');
+  check('모바일 숫자칸(text·inputmode·enterkeyhint): ' + rel,
+    nums.length > 0 && !badNum.length && !/type="number"/.test(p.html) && dones.length === 1 && dones[0] === nums[nums.length - 1],
+    '칸 ' + nums.length + ' / 문제 ' + badNum.map(e => e.id).join(','));
+  const wonBad = nums.filter(e => e.getAttribute('data-num') === 'won' && e.value !== p.ctx.UI.groupDigits(e.value));
+  check('원 단위 기본값 천단위 콤마 표시: ' + rel, !wonBad.length, wonBad.map(e => e.id + '=' + e.value).join(','));
+  // 한 줄 복사 카드: 처음 열자마자 기본값으로 채워지고 버튼이 켜짐
+  p.render();
+  const line = p.$('copy-line') ? p.$('copy-line').textContent : '';
+  const btn = p.$('copy-line-btn');
+  check('한 줄 복사 카드 채움(기본값): ' + rel,
+    !!btn && btn.disabled === false && btn.getAttribute('data-copy') === '#copy-line' && line.indexOf('\n') < 0 && /\d[\d,]*원/.test(line) &&
+    line.indexOf('세금셈') >= 0 && p.$('copy-line').getAttribute('data-empty') === '0' && line.length <= 200, line);
+  // 주 입력을 비우면 카드도 비고 버튼 잠김, 다시 넣으면 같은 문장
+  if (MAIN[rel]) {
+    const before = p.$(MAIN[rel]).value;
+    p.set(MAIN[rel], ''); p.render();
+    const emptyOk = btn.disabled === true && p.$('copy-line').getAttribute('data-empty') === '1' && p.$('copy-line').textContent.indexOf('한 줄 요약') >= 0;
+    p.set(MAIN[rel], before); p.render();
+    check('한 줄 복사 카드 비움·복구(주 입력 지웠다 다시 넣기): ' + rel, emptyOk && p.$('copy-line').textContent === line && btn.disabled === false);
+  }
+  // 관련 도구 위젯: segeumsem, 배포 전 도구 숨김 → 2·3호가 모두 배포 전이라 칸 전체 숨김
+  const sec = p.doc.querySelector('[data-related-tools]');
+  check('관련 도구 위젯 부착·배포 전 숨김: ' + rel,
+    !!sec && sec.getAttribute('data-current') === 'segeumsem' && sec.hasAttribute('data-hide-predeploy') && !!p.ctx.RelatedTools &&
+    sec.hidden === true && sec.getAttribute('data-related-mounted') === '0' && !/<section[^>]*data-related-tools[\s\S]*?href=[\s\S]*?<\/section>/.test(p.html.match(/<section[^>]*data-related-tools[\s\S]*?<\/section>/)[0]),
+    sec ? 'hidden=' + sec.hidden + ' mounted=' + sec.getAttribute('data-related-mounted') : '없음');
+}
+
+// 숫자 입력 정리: 콤마·원·₩·만/억·전각 숫자로 넣어도 같은 결과
+(function () {
+  const cases = [
+    ['freelance/3-3/index.html', 'gross', '3000000', ['3,000,000', '3,000,000원', '₩ 3,000,000', '300만', '300만원', '３００００００', '3 000 000']],
+    ['income-tax/estimate/index.html', 'revenue', '50000000', ['50,000,000원', '5,000만원', '0.5억']],
+    ['vat/simplified/index.html', 'supply', '120000000', ['1억 2,000만원', '1억2000만', '120,000,000']],
+    ['income-tax/expense-rate/index.html', 'simple-base', '64.1', ['64.1%', '64.1 %', '６４．１']],
+    ['vat/compare/index.html', 'card-ratio', '70', ['70%', '７０％']]
+  ];
+  for (const [rel, id, plain, variants] of cases) {
+    const a = openPage(rel); a.set(id, plain); const want = a.render();
+    const bad = variants.filter(v => { const b = openPage(rel); b.set(id, v); return b.render() !== want; });
+    check('숫자 입력 정리(콤마·원·만/억·전각): ' + rel + ' #' + id, want !== '' && !bad.length, bad.join(' | '));
+  }
+  const U = openPage('freelance/3-3/index.html').ctx.UI;
+  const pn = [['', 0], ['1,234', 1234], ['1억 2,000만원', 120000000], ['1.5억', 150000000], ['300만', 3000000], ['12.5', 12.5], ['abc', NaN], ['3천만', NaN], ['₩10,000', 10000]];
+  const pnBad = pn.filter(([s, v]) => { const g = U.parseNum(s); return Number.isNaN(v) ? !Number.isNaN(g) : g !== v; });
+  check('UI.parseNum 단위 해석', !pnBad.length, pnBad.map(x => x[0]).join(','));
+  const gd = [['1234567', '1,234,567'], ['1,234,567원', '1,234,567'], ['300만', '3,000,000'], ['12.5', '12.5'], ['0012', '12'], ['abc', 'abc'], ['', ''], ['-5', '-5']];
+  const gdBad = gd.filter(([s, v]) => U.groupDigits(s) !== v);
+  check('UI.groupDigits 천단위 콤마(못 읽는 값은 그대로)', !gdBad.length, gdBad.map(x => x[0] + '→' + U.groupDigits(x[0])).join(','));
+  // 잘못된 값은 예전처럼 0(안내 문구)으로 처리
+  const z = openPage('freelance/3-3/index.html'); z.set('gross', '삼백만'); z.render();
+  check('못 읽는 값 → 입력 안내·한 줄 카드 비움', z.$('result').innerHTML.indexOf('지급액을 입력하면') >= 0 && z.$('copy-line-btn').disabled === true);
+  // 예시 버튼: 원 단위 칸은 콤마로 표시
+  const e = openPage('freelance/3-3/index.html'); e.examples()[0].click();
+  check('예시 버튼 → 원 단위 칸 콤마 표시', e.$('gross').value === '1,000,000' && e.render().indexOf('지급액 1,000,000원') >= 0, e.$('gross').value);
+})();
+
+// 한 줄 문장 내용(기본값 기준 손계산 대조 가능한 것만)
+(function () {
+  const f = openPage('freelance/3-3/index.html'); f.render();
+  check('한 줄: 3.3% 기본값(300만원)', f.$('copy-line').textContent === '3.3% 실수령: 지급액 3,000,000원 → 실수령 2,901,000원(원천징수 99,000원) (세금셈 · 참고용)', f.$('copy-line').textContent);
+  f.set('count', '12'); f.render();
+  check('한 줄: 3.3% 12회 연간 합계', f.$('copy-line').textContent.indexOf('연 12회 실수령 34,812,000원') >= 0, f.$('copy-line').textContent);
+  const x = openPage('income-tax/expense-rate/index.html');
+  x.examples().find(b => b.textContent.indexOf('국세청 계산례') >= 0).click(); x.render();
+  check('한 줄: 경비율 국세청 계산례 → 소득금액 11,750,000원·단순경비율', /단순경비율 → 소득금액 11,750,000원/.test(x.$('copy-line').textContent), x.$('copy-line').textContent);
+  const c = openPage('tax-saving/checklist/index.html'); c.render();
+  check('한 줄: 체크리스트 할 일 개수·절세 가능액', /^절세 체크리스트: 할 일 \d+개/.test(c.$('copy-line').textContent) && c.$('copy-line').textContent.indexOf('절세 가능') >= 0, c.$('copy-line').textContent);
+})();
+
+// 관련 도구 위젯: 허브 주소는 빈 값(배포 때 확정), 2호가 공개되면 그때만 칸이 보임
+(function () {
+  const p = openPage('vat/simplified/index.html');
+  const RT = p.ctx.RelatedTools;
+  check('위젯 데이터: 허브 url 빈 값·세금셈 live·2·3호 배포 전', RT.DATA.hub.url === null &&
+    RT.DATA.tools.find(t => t.id === 'segeumsem').status === 'live' &&
+    RT.DATA.tools.filter(t => t.id !== 'segeumsem').every(t => t.status === 'predeploy' && t.url === null));
+  const sec = p.doc.querySelector('[data-related-tools]');
+  const items = RT.mount(sec, { urls: { 'import-margin-calc': '../import-margin-calc/' } });
+  const ul = sec.firstChild;
+  check('위젯: 2호만 공개됐다고 가정 → 칸 표시·링크 1개·자기 자신 제외·허브 줄 없음',
+    sec.hidden === false && items.length === 1 && items[0].id === 'import-margin-calc' && items[0].href === '../import-margin-calc/' &&
+    !!ul && ul.kids.length === 1, JSON.stringify(items));
+  const bad = RT.mount(sec, { urls: { 'import-margin-calc': 'javascript:alert(1)', 'label-quote-tools': '//evil.example/' } });
+  check('위젯: javascript:·// 주소는 무시 → 다시 숨김', bad.length === 0 && sec.hidden === true);
+})();
 
 // ------------------------------------------------------------ 결과
 let failed = 0;

@@ -56,6 +56,19 @@ guides/                     실무 가이드 12편 + 목록
 세율은 `data/tax-rates-2026.json` 한 파일에서 관리하고 `tax-data.js`로 생성해 씁니다.
 외부 요청·서버·쿠키가 없으며, 입력한 금액은 브라우저 밖으로 나가지 않습니다.
 
+## 모바일 입력·한 줄 복사·관련 도구 (0003)
+
+- 숫자칸은 `type="text"` + `inputmode`(숫자 키패드) + `enterkeyhint`(다음/완료) + `data-num`(won·dec·int)입니다.
+  `3,000,000`, `3,000,000원`, `₩ 3,000,000`, `300만`, `1억 2,000만원`, 전각 숫자, `64.1%` 모두 같은 값으로 계산합니다(`UI.parseNum`).
+  원 단위 칸은 입력을 마치면 천단위 콤마로 바뀝니다. 키패드의 Enter 는 다음 칸으로, 마지막 칸에서는 결과로 이동합니다.
+- 계산기 8개에 **결과 한 줄 복사 카드**(`#copy-line`)가 있습니다. 각 `page-*.js` 가 `UI.setLine()` 으로 문장을 넣고,
+  입력이 부족하면 `UI.bind` 가 카드를 비우고 버튼을 잠급니다. 기존 '결과 복사'(여러 줄)는 그대로입니다.
+- 하단 '함께 쓰면 좋은 실무 도구' 칸은 트랭2 허브 위젯(`assets/related/related-tools.js`·`.css`, 허브
+  `integration/` 파일과 바이트 단위 동일)입니다. `data-hide-predeploy` 라서 다른 도구가 공개되기 전에는 칸 전체가 숨겨집니다.
+  다른 도구가 배포되면 허브 `tools.js` 를 고치고 `node scripts/build.mjs` 로 다시 만든 위젯 파일을 이 위치에 덮어쓰세요.
+  허브 공개 주소(`hub.url`)는 배포 때 확정합니다(지금은 빈 값).
+  `assets/js/` 에 두지 않는 이유: verify.py 가 계산기 페이지의 `assets/js/` 스크립트를 정확히 4개로 봅니다.
+
 ## 로컬 실행
 
 `index.html`을 브라우저로 열면 바로 동작합니다. 서브패스 배포를 확인하려면
@@ -67,7 +80,7 @@ guides/                     실무 가이드 12편 + 목록
 
 ```
 python tests/run_tests.py     # 손계산 기대값·격자 입력 계산 대조 + 화면 배선 테스트(node 있으면)
-node tests/pages.test.js      # 화면 배선만: 예시 버튼·인적용역 체크박스를 실제 HTML·JS 로 확인
+node tests/pages.test.js      # 화면 배선만: 예시 버튼·인적용역·숫자 입력 정리·한 줄 카드·관련 도구 위젯
 python tests/verify.py        # 정적 검사 (데이터 동기화·링크·외부 요청·면책 문구)
 python tests/verify.py --write-data   # data/tax-rates-2026.json → assets/js/tax-data.js 재생성
 ```

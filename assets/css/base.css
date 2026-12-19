@@ -124,7 +124,7 @@ input[type="number"], input[type="text"], select {
   background: #fff; border: 1.5px solid var(--line); border-radius: 10px;
   padding: 11px 12px; min-height: 46px; font-variant-numeric: tabular-nums;
 }
-input[type="number"] { padding-right: 44px; }
+input[type="number"], .input-wrap input[data-num] { padding-right: 44px; }
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
@@ -272,10 +272,23 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .copy-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .copy-row .btn { font-size: .82rem; }
 .copied { color: var(--ok); font-size: .8rem; align-self: center; }
+/* 결과 한 줄 복사 카드 */
+.copy-card { display: flex; gap: 8px; align-items: center; margin-top: 10px; padding: 10px 12px;
+  border: 1.5px dashed var(--line); border-radius: 10px; background: var(--brand-soft); }
+.copy-line { flex: 1 1 auto; min-width: 0; margin: 0; font-size: .9rem; line-height: 1.5; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.copy-line[data-empty="1"] { color: var(--muted); user-select: auto; -webkit-user-select: auto; }
+.copy-card .btn-copy-line { flex: 0 0 auto; min-height: 44px; font-weight: 700; white-space: nowrap; }
+.copy-card .btn-copy-line:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 420px) { .copy-card { flex-direction: column; align-items: stretch; } }
+/* 트랭2 관련 도구(허브 위젯) */
+.related { margin-top: 24px; }
+.related h2 { font-size: 1.02rem; margin: 0 0 6px; }
+.related ul { margin: 0; padding-left: 18px; }
+.related-item { padding: 3px 0; font-size: .92rem; }
 
 /* print */
 @media print {
-  .site-header, .site-footer, .nav, .ad-slot, .examples, .copy-row, .btn { display: none !important; }
+  .site-header, .site-footer, .nav, .ad-slot, .examples, .copy-row, .copy-card, .related, .btn { display: none !important; }
   body { background: #fff; }
   .card, .result { box-shadow: none; border: 1px solid #999; }
   details { display: block; }

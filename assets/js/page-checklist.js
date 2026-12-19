@@ -76,6 +76,9 @@
         return '- [' + b[1] + '] ' + it.title + (it.amount !== null ? ' 약 ' + UI.fmt(it.amount) + '원' : '') + (it.note ? ' — ' + it.note : '');
       })).concat(['https://haha4749-pixel.github.io/segeumsem/tax-saving/checklist/']).join('\n');
     }
+    // 결과 한 줄 복사 카드(카톡·메모에 바로 붙여넣기)
+    UI.setLine('절세 체크리스트: 할 일 ' + r.todoCount + '개' +
+      ' · 모두 챙기면 약 ' + UI.fmt(r.potentialSaving) + '원 절세 가능 · 현재 예상 총부담 ' + UI.fmt(r.current.total) + '원 (세금셈 · 추정치)');
   }
 
   UI.bind(form, render);

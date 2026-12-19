@@ -8,6 +8,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://haha4749-pixel.github.io/segeumsem/income-tax/expense-rate/">
 <link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/related/related-tools.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -68,29 +69,29 @@
         <div class="row two">
           <div class="field">
             <label for="simple-base">단순경비율 (기본율)</label>
-            <div class="input-wrap"><input type="number" id="simple-base" name="simple-base" inputmode="decimal" min="0" max="100" step="0.1" value="64.1"><span class="unit">%</span></div>
+            <div class="input-wrap"><input type="text" id="simple-base" name="simple-base" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="dec" value="64.1"><span class="unit">%</span></div>
           </div>
           <div class="field">
             <label for="simple-excess">단순경비율 초과율 (인적용역)</label>
-            <div class="input-wrap"><input type="number" id="simple-excess" name="simple-excess" inputmode="decimal" min="0" max="100" step="0.1" value="49.7"><span class="unit">%</span></div>
+            <div class="input-wrap"><input type="text" id="simple-excess" name="simple-excess" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="dec" value="49.7"><span class="unit">%</span></div>
           </div>
         </div>
 
         <div class="field">
           <label for="standard">기준경비율</label>
-          <div class="input-wrap"><input type="number" id="standard" name="standard" inputmode="decimal" min="0" max="100" step="0.1" value="17.4"><span class="unit">%</span></div>
+          <div class="input-wrap"><input type="text" id="standard" name="standard" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="dec" value="17.4"><span class="unit">%</span></div>
         </div>
 
         <div class="row two">
           <div class="field">
             <label for="revenue">올해 수입금액</label>
             <span class="hint">신고할 해(예: 2026년 귀속)의 연 수입 총액.</span>
-            <div class="input-wrap"><input type="number" id="revenue" name="revenue" inputmode="numeric" min="0" step="1000000" value="45000000"><span class="unit">원</span></div>
+            <div class="input-wrap"><input type="text" id="revenue" name="revenue" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="45,000,000"><span class="unit">원</span></div>
           </div>
           <div class="field">
             <label for="prev-revenue">직전 연도 수입금액</label>
             <span class="hint">단순·기준경비율 판정의 기준입니다.</span>
-            <div class="input-wrap"><input type="number" id="prev-revenue" name="prev-revenue" inputmode="numeric" min="0" step="1000000" value="30000000"><span class="unit">원</span></div>
+            <div class="input-wrap"><input type="text" id="prev-revenue" name="prev-revenue" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="30,000,000"><span class="unit">원</span></div>
           </div>
         </div>
 
@@ -103,7 +104,7 @@
           <div class="field">
             <label for="major">주요경비 (기준경비율일 때)</label>
             <span class="hint">증빙으로 확인되는 매입비용 + 임차료 + 인건비.</span>
-            <div class="input-wrap"><input type="number" id="major" name="major" inputmode="numeric" min="0" step="100000" value="0"><span class="unit">원</span></div>
+            <div class="input-wrap"><input type="text" id="major" name="major" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="won" value="0"><span class="unit">원</span></div>
           </div>
         </div>
 
@@ -116,7 +117,7 @@
           </div>
           <div class="field">
             <label for="withheld">이미 낸 세금 (3.3% 원천징수 등)</label>
-            <div class="input-wrap"><input type="number" id="withheld" name="withheld" inputmode="numeric" min="0" step="10000" value="0"><span class="unit">원</span></div>
+            <div class="input-wrap"><input type="text" id="withheld" name="withheld" inputmode="numeric" autocomplete="off" enterkeyhint="done" data-num="won" value="0"><span class="unit">원</span></div>
           </div>
         </div>
 
@@ -133,6 +134,10 @@
         <button type="button" class="btn" data-copy="#copy-src">결과 복사</button>
       </div>
       <div id="copy-src" hidden></div>
+      <div class="copy-card" data-copy-card>
+        <p class="copy-line" id="copy-line" aria-live="polite" data-empty="1">값을 넣으면 카톡·메모에 붙여넣을 한 줄 요약이 여기에 나옵니다.</p>
+        <button type="button" class="btn btn-copy-line" id="copy-line-btn" data-copy="#copy-line" disabled>한 줄 복사</button>
+      </div>
     </form>
 
     <div class="ad-slot">광고 영역 (애드센스 승인 후 게재 예정 · 현재 광고 없음)</div>
@@ -190,6 +195,14 @@
   </div>
 </main>
 
+<!-- 트랙2 관련 도구(허브 위젯 assets/related/related-tools.js). 다른 도구가 공개되기 전에는 칸 전체가 숨겨짐 -->
+<section class="related" id="related-tools" data-related-tools data-current="segeumsem" data-hide-predeploy hidden>
+  <div class="wrap">
+    <h2>함께 쓰면 좋은 실무 도구</h2>
+    <ul></ul>
+  </div>
+</section>
+
 <footer class="site-footer">
   <div class="wrap">
     <div class="links">
@@ -207,5 +220,6 @@
 <script src="../../assets/js/calc-core.js"></script>
 <script src="../../assets/js/ui.js"></script>
 <script src="../../assets/js/page-expense-rate.js"></script>
+<script src="../../assets/related/related-tools.js" defer></script>
 </body>
 </html>

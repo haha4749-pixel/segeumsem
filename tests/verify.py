@@ -9,7 +9,10 @@
   - 계산기 페이지가 tax-data.js → calc-core.js → ui.js → page-*.js 순서로 읽는지
   - 예시 버튼(data-example)이 실제 입력칸만 가리키고, 업종·옵션 선택(preset·va-rate·is-new·mode)까지 지정하는지
   - 인적용역(940***) 입력이 경비율·체크리스트 두 페이지에 모두 있고 계산 코어로 전달되는지
-  - assets/js 에 외부 요청·저장(fetch, XMLHttpRequest, sendBeacon, WebSocket, localStorage, cookie) 코드 없음
+  - (0003) 계산기 숫자칸: type="text" + inputmode + enterkeyhint + data-num(콤마·원 입력 허용), type="number" 없음
+  - (0003) 결과 한 줄 복사 카드(#copy-line·#copy-line-btn)가 계산기 8개에 있고 page-*.js 가 UI.setLine 을 부름
+  - (0003) 트랭2 관련 도구 위젯: data-current="segeumsem"·data-hide-predeploy·hidden, 정적 링크 없음, 허브 url 빈 값
+  - assets/js·assets/related 에 외부 요청·저장(fetch, XMLHttpRequest, sendBeacon, WebSocket, localStorage, cookie) 코드 없음
   - sitemap.xml 에 계산기 페이지가 모두 있는지
   - desktop.ini·__pycache__ 없음, tests/ 아래 테스트 아닌 .js 없음
 
@@ -177,15 +180,51 @@ def main(argv):
     check('인적용역(940***) 입력: 경비율·체크리스트 페이지 모두 전달', not ps_bad, '; '.join(ps_bad))
     check('인적용역 기장의무 판단 다군(데이터)', er.get('personalServiceBookGroup') == 'da')
 
+    # 3-3) (0003) 모바일 숫자 입력·한 줄 복사 카드·트랭2 관련 도구 위젯
+    num_bad, line_bad, rel_bad = [], [], []
+    for p in CALC_PAGES:
+        src = read(p)
+        if 'type="number"' in src:
+            num_bad.append(p + ' type=number 남음')
+        nums = re.findall(r'<input type="text"[^>]*\bdata-num="[^"]*"[^>]*>', src)
+        if not nums:
+            num_bad.append(p + ' 숫자칸 없음')
+        for tag in nums:
+            if not re.search(r'\binputmode="(numeric|decimal)"', tag) or not re.search(r'\benterkeyhint="(next|done)"', tag) \
+                    or not re.search(r'\bdata-num="(won|dec|int)"', tag):
+                num_bad.append('%s %s' % (p, re.search(r'id="([\w-]+)"', tag).group(1)))
+        if nums and ('enterkeyhint="done"' not in nums[-1] or sum('enterkeyhint="done"' in t for t in nums) != 1):
+            num_bad.append(p + ' 마지막 칸만 done 이 아님')
+        if not re.search(r'<p class="copy-line" id="copy-line"', src) or not re.search(r'id="copy-line-btn" data-copy="#copy-line" disabled', src):
+            line_bad.append(p)
+        page_js = re.findall(r'<script src="[^"]*assets/js/(page-[\w-]+)\.js"', src)
+        if not page_js or 'UI.setLine(' not in read('assets/js/%s.js' % page_js[0]):
+            line_bad.append(p + ' setLine 없음')
+        sec = re.search(r'<section\b[^>]*\bdata-related-tools\b[^>]*>([\s\S]*?)</section>', src)
+        if not sec or 'data-current="segeumsem"' not in sec.group(0).split('>', 1)[0] or 'data-hide-predeploy' not in sec.group(0).split('>', 1)[0] \
+                or ' hidden' not in sec.group(0).split('>', 1)[0] or 'href=' in sec.group(1):
+            rel_bad.append(p + ' 칸')
+        if not re.search(r'<script src="[^"]*assets/related/related-tools\.js" defer></script>', src) or \
+                not re.search(r'<link rel="stylesheet" href="[^"]*assets/related/related-tools\.css">', src):
+            rel_bad.append(p + ' 스크립트·스타일')
+    check('계산기 숫자칸: text·inputmode·enterkeyhint·data-num', not num_bad, '; '.join(num_bad[:6]))
+    check('결과 한 줄 복사 카드: 계산기 8개 + UI.setLine', not line_bad, '; '.join(line_bad))
+    check('UI: 숫자 입력 정리(parseNum·groupDigits)·한 줄 카드(setLine) 공개', all(re.search(r'\b' + k + r': ' + k + r'\b', ui) for k in ('parseNum', 'groupDigits', 'setLine')))
+    widget = os.path.join(ROOT, 'assets', 'related', 'related-tools.js')
+    wsrc = open(widget, encoding='utf-8').read() if os.path.exists(widget) else ''
+    hub = re.search(r'"hub": \{[^}]*\}', wsrc)
+    check('트랭2 관련 도구 위젯: 계산기 8개(segeumsem·배포 전 숨김·정적 링크 없음)', not rel_bad and os.path.exists(widget), '; '.join(rel_bad))
+    check('트랭2 위젯: 허브 url 빈 값(배포 때 확정)·innerHTML 미사용', hub is not None and '"url": null' in hub.group(0) and 'innerHTML' not in wsrc)
+
     # 4) JS 외부 요청·저장 금지
     js_bad = []
     for f in files:
-        if f.startswith('assets/js/') and f.endswith('.js'):
+        if (f.startswith('assets/js/') or f.startswith('assets/related/')) and f.endswith('.js'):
             src = read(f)
             for pat in (r'\bfetch\s*\(', r'XMLHttpRequest', r'sendBeacon', r'WebSocket', r'localStorage', r'sessionStorage', r'document\.cookie', r'\beval\s*\(', r'new Function'):
                 if re.search(pat, src):
                     js_bad.append('%s: %s' % (f, pat))
-    check('assets/js 외부 요청·저장·eval 없음', not js_bad, '; '.join(js_bad))
+    check('assets/js·assets/related 외부 요청·저장·eval 없음', not js_bad, '; '.join(js_bad))
     core = read('assets/js/calc-core.js')
     check('calc-core.js DOM 의존 없음', not re.search(r'\bdocument\.|\bwindow\.', core.split("factory();", 1)[-1]))
     for fn in ('vatTypeCompare', 'expenseRateEstimate', 'taxChecklist'):
