@@ -733,6 +733,23 @@ def main():
     elif os.path.exists(seot):
         print('SKIP: node 가 없어 SEO 테스트를 건너뜁니다.')
 
+    # 8) (0010) 모바일(390px) 레이아웃 테스트(tests/mobile-layout.test.js) — base.css 결과 배지 줄바꿈·viewport
+    mobt = os.path.join(ROOT, 'tests', 'mobile-layout.test.js')
+    if node and os.path.exists(mobt):
+        p = subprocess.run([node, mobt], capture_output=True, timeout=300)
+        lines = p.stdout.decode('utf-8', 'replace').splitlines()
+        np_ = sum(1 for ln in lines if ln.startswith('PASS '))
+        nf = [ln for ln in lines if ln.startswith('FAIL ')]
+        passed += np_
+        failed += len(nf)
+        fails.extend('[모바일] ' + ln[5:] for ln in nf)
+        if p.returncode != 0 and not nf:
+            failed += 1
+            fails.append('[모바일] mobile-layout.test.js 실행 오류: ' + p.stderr.decode('utf-8', 'replace')[:500])
+        print('모바일 레이아웃 테스트: 통과 %d / 실패 %d' % (np_, len(nf)))
+    elif os.path.exists(mobt):
+        print('SKIP: node 가 없어 모바일 레이아웃 테스트를 건너뜁니다.')
+
     for f in fails:
         print('FAIL', f)
     print('결과: 통과 %d / 실패 %d / 건너뜀 %d' % (passed, failed, skipped))

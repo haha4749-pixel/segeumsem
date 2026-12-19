@@ -133,3 +133,9 @@ GitHub Pages (main 브랜치 루트). 푸시하면 자동으로 반영됩니다.
 - 계산기 8쪽·첫 화면 `<meta name="format-detection" content="telephone=no">`(휴대폰에서 금액이 전화번호 링크로 바뀌지 않게). 평점(aggregateRating)·후기는 넣지 않습니다(가짜 평점 금지).
 - 계산기 8쪽 본문 끝(`</main>` 안)에 테크노트(technotehq.com) 실무 가이드 슬롯 `<!-- BEGIN:TECHNOTE … -->` ~ `<!-- END:TECHNOTE -->`: 트랙2 허브 `technote.js` 로 만든 같은 블록(직접 고치지 말 것). 글 주소는 tech-note 저장소에 실제로 있는 글만, 쿼리(utm 등)·target·추적 코드 없음.
 - 검사: `tests/verify.py` 5-2, `tests/seo.test.js`(run_tests.py 7번이 함께 실행), 허브 `node scripts/seo-preview.mjs --check --repo segeumsem=<이 폴더>`.
+
+## 0010 모바일(390px) 결과 배지 줄바꿈
+
+- 트랙2 12/21 공개 D-1 감사에서 휴대폰 폭 390px 로 계산기 8쪽을 열어 보니 `vat/compare` 결과 배지(`4,800만원 이상 1억 400만원 미만 — 세금계산서 발급 간이과세자 구간`)가 한 줄로 늘어나 가로 스크롤이 생겼습니다(문서 폭 375 → 416px).
+- `assets/css/base.css`: 결과 카드 안 배지(`.result .r-badges .badge`)만 줄바꿈합니다. 체크리스트 등 다른 곳의 짧은 배지는 그대로 한 줄입니다.
+- `tests/mobile-layout.test.js`(새, run_tests.py 8단계): 줄바꿈 규칙·.badge 기본 규칙 유지·긴 배지 문구 존재·9쪽 viewport(확대 허용) 17건.

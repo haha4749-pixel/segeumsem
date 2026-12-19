@@ -168,6 +168,8 @@ select {
 .result .r-sub { font-size: .86rem; opacity: .92; margin: 8px 0 0; }
 .result .r-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .result .badge { background: rgba(255, 255, 255, .16); color: #fff; border-color: transparent; }
+/* 0010: 결과 배지는 휴대폰 폭(390px)에서 줄바꿈(긴 구간 설명 배지가 가로 스크롤을 만들지 않게). 다른 곳의 짧은 배지는 .badge 기본대로 한 줄 */
+.result .r-badges .badge { white-space: normal; max-width: 100%; overflow-wrap: anywhere; border-radius: 12px; }
 .result--warn { background: linear-gradient(180deg, #b45309 0%, #97450b 100%); }
 .result--neutral { background: linear-gradient(180deg, #33475b 0%, #263646 100%); }
 
@@ -243,6 +245,8 @@ details[open] summary::before { content: "▾ "; }
 
 /* tables */
 .table-wrap { overflow-x: auto; margin: 0 0 16px; }
+/* 0010: 가로 스크롤 표 안에서는 금액(예: 900,000원)이 자리 중간에서 끊기지 않게(본문 overflow-wrap: anywhere 를 표 칸만 해제, 넓으면 표가 가로로 스크롤) */
+.table-wrap td { overflow-wrap: normal; }
 table { border-collapse: collapse; width: 100%; font-size: .88rem; background: #fff; }
 th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
 th { background: #f2f6f8; font-weight: 700; white-space: nowrap; }
