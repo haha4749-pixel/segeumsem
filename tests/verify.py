@@ -181,6 +181,12 @@ def main(argv):
     check('인적용역 기장의무 판단 다군(데이터)', er.get('personalServiceBookGroup') == 'da')
 
     # 3-3) (0003) 모바일 숫자 입력·한 줄 복사 카드·트랭2 관련 도구 위젯
+    # 0006: launch-switch 로 관련 도구(2~5호)가 전부 공개되면 '배포 전 숨김'(data-hide-predeploy hidden)을 뗀다
+    _w = read('assets/related/related-tools.js') if os.path.exists(os.path.join(ROOT, 'assets', 'related', 'related-tools.js')) else ''
+    _wm = re.search(r"var DATA = (\{.*?\n  \});", _w, re.S)
+    _wd = json.loads(_wm.group(1)) if _wm else {'tools': []}
+    _seg = next((t for t in _wd['tools'] if t.get('id') == 'segeumsem'), {})
+    rel_all_live = bool(_seg.get('related')) and all(any(t.get('id') == r and t.get('status') == 'live' for t in _wd['tools']) for r in _seg.get('related', []))
     num_bad, line_bad, rel_bad = [], [], []
     for p in CALC_PAGES:
         src = read(p)
@@ -201,8 +207,10 @@ def main(argv):
         if not page_js or 'UI.setLine(' not in read('assets/js/%s.js' % page_js[0]):
             line_bad.append(p + ' setLine 없음')
         sec = re.search(r'<section\b[^>]*\bdata-related-tools\b[^>]*>([\s\S]*?)</section>', src)
-        if not sec or 'data-current="segeumsem"' not in sec.group(0).split('>', 1)[0] or 'data-hide-predeploy' not in sec.group(0).split('>', 1)[0] \
-                or ' hidden' not in sec.group(0).split('>', 1)[0] or 'href=' in sec.group(1):
+        open_tag = sec.group(0).split('>', 1)[0] if sec else ''
+        hide_ok = ('data-hide-predeploy' not in open_tag and ' hidden' not in open_tag) if rel_all_live \
+            else ('data-hide-predeploy' in open_tag and ' hidden' in open_tag)
+        if not sec or 'data-current="segeumsem"' not in open_tag or not hide_ok or 'href=' in sec.group(1):
             rel_bad.append(p + ' 칸')
         if not re.search(r'<script src="[^"]*assets/related/related-tools\.js" defer></script>', src) or \
                 not re.search(r'<link rel="stylesheet" href="[^"]*assets/related/related-tools\.css">', src):
@@ -214,7 +222,7 @@ def main(argv):
     wsrc = open(widget, encoding='utf-8').read() if os.path.exists(widget) else ''
     hub = re.search(r'"hub": \{[^}]*\}', wsrc)
     check('트랭2 관련 도구 위젯: 계산기 8개(segeumsem·배포 전 숨김·정적 링크 없음)', not rel_bad and os.path.exists(widget), '; '.join(rel_bad))
-    check('트랭2 위젯: 허브 url 빈 값(배포 때 확정)·innerHTML 미사용', hub is not None and '"url": null' in hub.group(0) and 'innerHTML' not in wsrc)
+    check('트랭2 위젯: 허브 url 빈 값(배포 때 확정)·innerHTML 미사용', hub is not None and re.search(r'"url": (null|"https://[^"]+/")', hub.group(0)) is not None and 'innerHTML' not in wsrc)  # 0006: 공개 뒤에는 허브 https 주소
     check('트랭2 위젯: 허브 0004 사본(1~5호, 4·5호 포함)', all('"%s"' % k in wsrc for k in ('segeumsem', 'import-margin-calc', 'label-quote-tools', 'food-cost-calc', 'delivery-margin-calc')))
     wdm = re.search(r"var DATA = (\{.*?\n  \});", wsrc, re.S)
     wdata = json.loads(wdm.group(1)) if wdm else {'tools': []}
@@ -237,7 +245,7 @@ def main(argv):
 
     # 5) 사이트맵
     sm = read('sitemap.xml')
-    miss = [p for p in CALC_PAGES if ('/segeumsem/' + p.replace('index.html', '')) not in sm]
+    miss = [p for p in CALC_PAGES if ('/' + p.replace('index.html', '') + '</loc>') not in sm]  # 0006: 공개 주소(도메인·경로)와 무관하게
     check('sitemap 에 계산기 페이지 전부', not miss, ', '.join(miss))
 
     # 5-1) 공개 대비 정비(0005): OG·트위터 카드·sitemap·robots·ads.txt·하단 문의 자리표시·연락처/광고 코드 없음

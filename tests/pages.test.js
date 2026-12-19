@@ -320,6 +320,13 @@ for (const rel of PAGES) {
   }
   // 관련 도구 위젯: segeumsem, 배포 전 도구 숨김 → 2·3호가 모두 배포 전이라 칸 전체 숨김
   const sec = p.doc.querySelector('[data-related-tools]');
+  const othersLive = p.ctx.RelatedTools ? p.ctx.RelatedTools.DATA.tools.filter(t => t.id !== 'segeumsem' && t.status === 'live').length : 0;
+  if (othersLive > 0) { // 0006 launch-switch 로 2~5호를 공개한 뒤: 칸이 보이고 공개 도구 링크가 그려짐(정적 HTML 에는 링크 없음)
+    check('관련 도구 위젯 부착·공개 도구 표시(일괄 공개 뒤): ' + rel,
+      !!sec && sec.getAttribute('data-current') === 'segeumsem' && sec.hidden === false && +sec.getAttribute('data-related-mounted') >= othersLive &&
+      !/<section[^>]*data-related-tools[\s\S]*?href=[\s\S]*?<\/section>/.test(p.html.match(/<section[^>]*data-related-tools[\s\S]*?<\/section>/)[0]),
+      sec ? 'hidden=' + sec.hidden + ' mounted=' + sec.getAttribute('data-related-mounted') : '없음');
+  } else
   check('관련 도구 위젯 부착·배포 전 숨김: ' + rel,
     !!sec && sec.getAttribute('data-current') === 'segeumsem' && sec.hasAttribute('data-hide-predeploy') && !!p.ctx.RelatedTools &&
     sec.hidden === true && sec.getAttribute('data-related-mounted') === '0' && !/<section[^>]*data-related-tools[\s\S]*?href=[\s\S]*?<\/section>/.test(p.html.match(/<section[^>]*data-related-tools[\s\S]*?<\/section>/)[0]),
@@ -372,6 +379,23 @@ for (const rel of PAGES) {
 (function () {
   const p = openPage('vat/simplified/index.html');
   const RT = p.ctx.RelatedTools;
+  if (RT.DATA.hub.url !== null || RT.DATA.tools.some(t => t.id !== 'segeumsem' && t.status === 'live')) {
+    // 0006 launch-switch 로 공개한 뒤: 데이터는 https 주소, 세금셈 항목 = 2·3·5·4호 + (허브 주소가 있으면) 허브 줄, 칸 표시, 위험한 설정 주소는 무시
+    const others = RT.DATA.tools.filter(t => t.id !== 'segeumsem');
+    check('위젯 데이터(일괄 공개 뒤): 공개 도구는 https 주소·배포 전 도구는 null, 허브 url null 또는 https',
+      others.every(t => t.status === 'live' ? /^https:\/\//.test(t.url) : t.url === null) && (RT.DATA.hub.url === null || /^https:\/\//.test(RT.DATA.hub.url)));
+    const its = RT.buildItems('segeumsem', { lang: 'ko' });
+    const tl = its.filter(i => !i.hub);
+    const want = id => { const t = RT.DATA.tools.find(x => x.id === id); return t.status === 'live' ? t.url : null; };
+    check('위젯(일괄 공개 뒤): 세금셈 항목 = 2·3·5·4호, 링크 = 데이터 주소, 허브 줄은 허브 주소 있을 때만 맨 끝',
+      tl.map(i => i.id).join(',') === 'import-margin-calc,label-quote-tools,delivery-margin-calc,food-cost-calc' && tl.every(i => i.href === want(i.id)) &&
+      (RT.DATA.hub.url ? its[its.length - 1].hub === true && its[its.length - 1].href === RT.DATA.hub.url : its.length === tl.length), JSON.stringify(its.map(i => i.id + '=' + i.href)));
+    const sec = p.doc.querySelector('[data-related-tools]');
+    const bad = RT.mount(sec, { urls: { 'import-margin-calc': 'javascript:alert(1)', 'label-quote-tools': '//evil.example/' } });
+    check('위젯(일괄 공개 뒤): javascript:·// 설정 주소는 무시 → 데이터 주소로 표시',
+      bad.every(i => !/^javascript:|^\/\//.test(i.href || '')) && bad.filter(i => !i.hub).every(i => i.href === want(i.id)) && sec.hidden === false, JSON.stringify(bad.map(i => i.href)));
+    return;
+  }
   check('위젯 데이터: 허브 url 빈 값·세금셈 live·2·3호 배포 전', RT.DATA.hub.url === null &&
     RT.DATA.tools.find(t => t.id === 'segeumsem').status === 'live' &&
     RT.DATA.tools.filter(t => t.id !== 'segeumsem').every(t => t.status === 'predeploy' && t.url === null));
