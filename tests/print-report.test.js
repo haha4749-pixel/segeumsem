@@ -137,7 +137,7 @@ const OPTS = { scope: '#calc-form', results: '#result,#compare', date: '2026-12-
   const css = read('assets/report/print-report.css');
   const pats = [/\bfetch\s*\(/, /XMLHttpRequest/, /sendBeacon/, /WebSocket/, /localStorage/, /sessionStorage/, /document\.cookie/, /\beval\s*\(/, /new Function/, /innerHTML/, /insertAdjacentHTML/, /history\.(push|replace)State/, /location\.(href|hash|search)\s*=/];
   const hit = pats.filter(p => p.test(js)).map(String);
-  check('print-report.js: 외부 요청·저장·eval·HTML 문자열 대입 없음, VERSION 0007, window.print 사용', hit.length === 0 && PR.VERSION === '0007' && /win\.print\(\)/.test(js), hit.join(' '));
+  check('print-report.js: 외부 요청·저장·eval·HTML 문자열 대입 없음, VERSION 0008(0008 CSV 추가), window.print 사용', hit.length === 0 && PR.VERSION === '0008' && /win\.print\(\)/.test(js), hit.join(' '));
   check('print-report.css: @media print·A4 1장(@page)·스크립트 있을 때만 시트만 인쇄·외부 리소스 없음',
     css.includes('@page { size: A4 portrait; margin: 12mm; }') && css.includes('html.pr-ready body > *:not(.pr-sheet) { display: none !important; }') && !/@import|url\(/.test(css));
   check('ko/en 문구 키 동일', JSON.stringify(Object.keys(PR.TXT.ko).sort()) === JSON.stringify(Object.keys(PR.TXT.en).sort()));

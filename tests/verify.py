@@ -246,6 +246,10 @@ def main(argv):
     check('0007 1장 보고서: 계산기 8쪽 연결(칸·CSS·스크립트 순서), 다른 페이지에는 없음', not rep_bad and not rep_leak, '; '.join(rep_bad + rep_leak))
     check('0007 1장 보고서 CSS: A4 1장(@page)·시트만 인쇄·외부 리소스 없음', '@page { size: A4 portrait; margin: 12mm; }' in rcss and
           'html.pr-ready body > *:not(.pr-sheet)' in rcss and re.search(r'@import|url\(', rcss) is None)
+    # 3-10) 0008 CSV(엑셀) 내려받기: UTF-8 BOM·브라우저 안 Blob·임시 주소 해제, 테스트 파일
+    rjs = read('assets/report/print-report.js') if os.path.exists(os.path.join(ROOT, 'assets', 'report', 'print-report.js')) else ''
+    check('0008 CSV(엑셀) 내려받기: VERSION 0008·BOM·Blob·임시 주소 해제·CSV 버튼, tests/csv-export.test.js', "VERSION = '0008'" in rjs and 'function toCsv(' in rjs and
+          "'\\uFEFF'" in rjs and 'revokeObjectURL' in rjs and 'pr-csv' in rjs and os.path.exists(os.path.join(ROOT, 'tests', 'csv-export.test.js')))
 
     # 4) JS 외부 요청·저장 금지
     js_bad = []

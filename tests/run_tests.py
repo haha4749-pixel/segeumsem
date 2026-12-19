@@ -699,6 +699,23 @@ def main():
     elif os.path.exists(rep):
         print('SKIP: node 가 없어 1장 보고서 테스트를 건너뜁니다.')
 
+    # 6) (0008) 계산 결과 CSV(엑셀) 내려받기 테스트(tests/csv-export.test.js) — 실제 HTML + assets/report/print-report.js
+    csvt = os.path.join(ROOT, 'tests', 'csv-export.test.js')
+    if node and os.path.exists(csvt):
+        p = subprocess.run([node, csvt], capture_output=True, timeout=300)
+        lines = p.stdout.decode('utf-8', 'replace').splitlines()
+        np_ = sum(1 for ln in lines if ln.startswith('PASS '))
+        nf = [ln for ln in lines if ln.startswith('FAIL ')]
+        passed += np_
+        failed += len(nf)
+        fails.extend('[CSV] ' + ln[5:] for ln in nf)
+        if p.returncode != 0 and not nf:
+            failed += 1
+            fails.append('[CSV] csv-export.test.js 실행 오류: ' + p.stderr.decode('utf-8', 'replace')[:500])
+        print('CSV 내려받기 테스트: 통과 %d / 실패 %d' % (np_, len(nf)))
+    elif os.path.exists(csvt):
+        print('SKIP: node 가 없어 CSV 내려받기 테스트를 건너뜁니다.')
+
     for f in fails:
         print('FAIL', f)
     print('결과: 통과 %d / 실패 %d / 건너뜀 %d' % (passed, failed, skipped))
