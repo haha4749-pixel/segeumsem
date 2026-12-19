@@ -154,7 +154,7 @@ select {
   font: inherit; font-size: .82rem; border: 1px solid var(--line); background: #fff;
   color: var(--ink-2); border-radius: 999px; padding: 6px 11px; cursor: pointer;
 }
-/* 0011: 예시(프리셋) 버튼은 휴대폰에서 손가락으로 누르는 버튼이라 터치 영역 44px 이상 (결과 복사 .btn 은 그대로) */
+/* 0011: 예시(프리셋) 버튼은 휴대폰에서 손가락으로 누르는 버튼이라 터치 영역 44px 이상 (결과 복사 .btn 은 0012 에서 .copy-row .btn 으로 따로) */
 .examples button { min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
 .examples button:hover, .btn:hover { border-color: var(--brand); color: var(--brand-ink); }
 .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
@@ -256,7 +256,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 
 /* faq + checklist */
 .faq details { border-bottom: 1px solid var(--line); padding: 4px 0; }
-.faq summary { font-weight: 700; font-size: .93rem; color: var(--ink); }
+/* 0012(트랙2 0011 협의 ①): 자주 묻는 질문 제목도 누르는 영역 44px 이상 (위아래 여백 8px → 10px, 계산 과정·보고서 미리보기 summary 는 그대로) */
+.faq summary { font-weight: 700; font-size: .93rem; color: var(--ink); min-height: 44px; padding-top: 10px; padding-bottom: 10px; }
 .faq .a { font-size: .9rem; color: var(--ink-2); padding: 2px 0 10px 14px; }
 .faq .a p:last-child { margin-bottom: 0; }
 .checklist { list-style: none; padding: 0; }
@@ -276,7 +277,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .site-footer .links a { color: var(--ink-2); }
 .disclaimer { font-size: .8rem; color: var(--muted); }
 .copy-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.copy-row .btn { font-size: .82rem; }
+/* 0012(트랙2 0011 협의 ①): 결과 복사 버튼 터치 영역 36px → 44px 이상 (가이드 쪽 링크 .btn 은 그대로) */
+.copy-row .btn { font-size: .82rem; min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
 .copied { color: var(--ok); font-size: .8rem; align-self: center; }
 /* 결과 한 줄 복사 카드 */
 .copy-card { display: flex; gap: 8px; align-items: center; margin-top: 10px; padding: 10px 12px;

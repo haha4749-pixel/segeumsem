@@ -10,6 +10,7 @@
  *   - 결과 배지 문구(페이지 스크립트의 고정 문구) 중 긴 것이 실제로 있음 = 이 규칙이 필요한 이유
  *   - 가로 스크롤 표(.table-wrap) 칸은 overflow-wrap: normal — vat/compare·freelance/3-3·income-tax/expense-rate 표에서 '900,00 / 0원'처럼 금액이 끊기던 것
  *   - 계산기 8쪽 + 첫 화면 viewport = width=device-width, initial-scale=1 (확대 막지 않음)
+ *   - 0011: 예시(프리셋) 버튼 44px / 0012: 결과 복사 버튼(.copy-row .btn)·FAQ 제목(.faq summary) 44px
  * 실행: node tests/mobile-layout.test.js   (python3 tests/run_tests.py 가 함께 실행)
  */
 'use strict';
@@ -71,6 +72,23 @@ check('0011 44px 규칙은 예시 버튼만(.btn 결과 복사 버튼과 따로 
 let exCount = 0;
 for (const p of PAGES) { const h = read(p); const box = h.match(/<div class="examples"[^>]*>([\s\S]*?)<\/div>/); if (box) exCount += (box[1].match(/<button type="button" data-example=/g) || []).length; }
 check('0011 계산기 쪽 예시 버튼이 실제로 있음(이 규칙이 필요한 이유)', exCount >= 20, exCount + '개');
+
+// 0012(트랙2 0011 협의 ①): 결과 복사 버튼(.copy-row .btn) 36px → 44px, 자주 묻는 질문 제목(.faq summary) 39~41px → 44px 이상
+const minOf = sel => rules.filter(r => r.sel.split(',').map(s => s.trim()).includes(sel)).map(r => decl(r.body, 'min-height')).filter(Boolean);
+const ok44 = v => /^\d+(\.\d+)?px$/.test(v) && parseFloat(v) >= 44;
+const cpMin = minOf('.copy-row .btn');
+check('0012 결과 복사 버튼(.copy-row .btn) min-height 44px 이상(다른 규칙이 덮어쓰지 않음)', cpMin.length >= 1 && cpMin.every(ok44), cpMin.join(', ') || '규칙 없음');
+const fqMin = minOf('.faq summary');
+check('0012 FAQ 제목(.faq summary) min-height 44px 이상(다른 규칙이 덮어쓰지 않음)', fqMin.length >= 1 && fqMin.every(ok44), fqMin.join(', ') || '규칙 없음');
+check('0012 FAQ 제목 44px 는 box-sizing: border-box 기준(여백 포함 44px)', rules.some(r => r.sel === '*' && decl(r.body, 'box-sizing') === 'border-box'));
+let cpCount = 0, fqCount = 0;
+for (const p of PAGES) {
+  const h = read(p);
+  cpCount += (h.match(/<div class="copy-row">\s*<button type="button" class="btn" data-copy="#copy-src">결과 복사<\/button>/g) || []).length;
+  const faq = h.match(/<div class="faq">([\s\S]*?)\n {4}<\/div>/); if (faq) fqCount += (faq[1].match(/<summary>/g) || []).length;
+}
+check('0012 계산기 8쪽 모두 결과 복사 버튼이 .copy-row 안에 있음', cpCount === 8, cpCount + '쪽');
+check('0012 계산기 쪽 FAQ 제목이 실제로 있음(이 규칙이 필요한 이유)', fqCount >= 20, fqCount + '개');
 
 let failed = 0;
 for (const [name, okk, detail] of results) {
