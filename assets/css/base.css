@@ -206,6 +206,8 @@ details summary {
 details summary::-webkit-details-marker { display: none; }
 details summary::before { content: "▸ "; }
 details[open] summary::before { content: "▾ "; }
+/* 0013(트랙2 0012 협의 ①): 계산 과정 보기(details.steps summary) 39px → 44px 이상 (위아래 여백 8px → 10px, FAQ·보고서 미리보기 summary 는 각자 규칙) */
+details.steps > summary { min-height: 44px; padding-top: 10px; padding-bottom: 10px; }
 .steps-body { background: #fbfcfd; border: 1px solid var(--line-2); border-radius: 10px; padding: 12px 14px; font-size: .88rem; }
 .steps-body code, .formula { font-family: var(--mono); font-size: .84rem; background: #eef2f6; padding: 2px 5px; border-radius: 5px; }
 .formula { display: block; padding: 8px 10px; margin: 6px 0; overflow-x: auto; white-space: nowrap; }

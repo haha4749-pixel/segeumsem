@@ -11,6 +11,7 @@
  *   - 가로 스크롤 표(.table-wrap) 칸은 overflow-wrap: normal — vat/compare·freelance/3-3·income-tax/expense-rate 표에서 '900,00 / 0원'처럼 금액이 끊기던 것
  *   - 계산기 8쪽 + 첫 화면 viewport = width=device-width, initial-scale=1 (확대 막지 않음)
  *   - 0011: 예시(프리셋) 버튼 44px / 0012: 결과 복사 버튼(.copy-row .btn)·FAQ 제목(.faq summary) 44px
+ *   - 0013: 계산 과정 보기(details.steps > summary)·1장 보고서 미리보기(.report-bar .pr-details summary, 공용 print-report.css) 44px
  * 실행: node tests/mobile-layout.test.js   (python3 tests/run_tests.py 가 함께 실행)
  */
 'use strict';
@@ -89,6 +90,19 @@ for (const p of PAGES) {
 }
 check('0012 계산기 8쪽 모두 결과 복사 버튼이 .copy-row 안에 있음', cpCount === 8, cpCount + '쪽');
 check('0012 계산기 쪽 FAQ 제목이 실제로 있음(이 규칙이 필요한 이유)', fqCount >= 20, fqCount + '개');
+
+// 0013(트랙2 0012 협의 ①): 계산 과정 보기(details.steps > summary) 39px → 44px, 1장 보고서 미리보기 열기(.pr-details summary) 40px → 44px 이상
+const stMin = minOf('details.steps > summary');
+check('0013 계산 과정 제목(details.steps > summary) min-height 44px 이상', stMin.length >= 1 && stMin.every(ok44), stMin.join(', ') || '규칙 없음');
+const stRule = rules.find(r => r.sel === 'details.steps > summary');
+check('0013 계산 과정 제목 위아래 여백 10px(details summary 기본 8px 보다 구체적인 선택자라 이김)', stRule && decl(stRule.body, 'padding-top') === '10px' && decl(stRule.body, 'padding-bottom') === '10px');
+let stCount = 0;
+for (const f of fs.readdirSync(path.join(ROOT, 'assets', 'js')).filter(f => /^page-.*\.js$/.test(f))) stCount += (read('assets/js/' + f).match(/<details class="steps">(\s*'\s*\+\s*')?<summary>/g) || []).length;
+check('0013 계산 과정 details.steps 가 페이지 스크립트에 실제로 있음(이 규칙이 필요한 이유)', stCount >= 6, stCount + '개');
+const prCss = read('assets/report/print-report.css').replace(/\/\*[\s\S]*?\*\//g, '');
+const prRule = (prCss.match(/\.report-bar \.pr-details summary \{([^}]*)\}/) || [])[1];
+check('0013 보고서 미리보기 summary(.report-bar .pr-details summary) min-height 44px 이상', prRule && ok44(decl(prRule, 'min-height') || ''), prRule || '규칙 없음');
+check('0013 보고서 미리보기 summary 여백 10px 0·border-box(base.css details summary 8px 보다 구체적이라 이김)', prRule && decl(prRule, 'padding') === '10px 0' && decl(prRule, 'box-sizing') === 'border-box');
 
 let failed = 0;
 for (const [name, okk, detail] of results) {
