@@ -305,3 +305,5 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .check-list .check-item .v { font-weight: 700; color: var(--brand-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .check-list .check-item .small { margin-top: 3px; }
 .small { font-size: .84rem; }
+/* 0005: 하단 문의 자리표시(정식 공개 때 실제 창구로 교체) */
+.site-footer .links .contact { color: var(--ink-2); }

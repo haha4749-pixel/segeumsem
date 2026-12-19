@@ -71,6 +71,13 @@ guides/                     실무 가이드 12편 + 목록
   4·5호도 배포 전이라 칸은 계속 숨겨집니다.
   `assets/js/` 에 두지 않는 이유: verify.py 가 계산기 페이지의 `assets/js/` 스크립트를 정확히 4개로 봅니다.
 
+## 공개 대비 정비 (0005)
+
+- 모든 HTML 26개에 OG(type·site_name·title·description·url = canonical·locale)와 `twitter:card` 를 넣었습니다. 가이드 글 12편은 `og:type=article`.
+- 하단 링크 줄에 **문의 자리표시**(`data-contact-placeholder`)를 붙였습니다. 실제 연락처는 정식 공개 때 정해서 교체합니다(이메일·전화번호 형식은 verify 가 막음). `privacy.html` 8항도 같은 표시.
+- `ads.txt` 는 승인 전이라 주석만(예시 줄의 0으로 채운 가짜 ID 도 형식 안내로 바꿈).
+- 관련 도구 위젯은 트랙2 허브 0005 사본: 세금셈 관련 목록에 4호 원가 계산기 추가(2·3·5·4호). 배포 전 도구만 있으니 칸은 계속 숨김.
+- `tests/verify.py` 5-1: OG = title/description/canonical, 사이트맵 = canonical 주소 전부(26개), robots Sitemap 줄, ads.txt, 하단 문의 자리표시, 연락처·광고 코드 없음.
 ## 로컬 실행
 
 `index.html`을 브라우저로 열면 바로 동작합니다. 서브패스 배포를 확인하려면

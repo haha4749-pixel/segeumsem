@@ -216,6 +216,10 @@ def main(argv):
     check('트랭2 관련 도구 위젯: 계산기 8개(segeumsem·배포 전 숨김·정적 링크 없음)', not rel_bad and os.path.exists(widget), '; '.join(rel_bad))
     check('트랭2 위젯: 허브 url 빈 값(배포 때 확정)·innerHTML 미사용', hub is not None and '"url": null' in hub.group(0) and 'innerHTML' not in wsrc)
     check('트랭2 위젯: 허브 0004 사본(1~5호, 4·5호 포함)', all('"%s"' % k in wsrc for k in ('segeumsem', 'import-margin-calc', 'label-quote-tools', 'food-cost-calc', 'delivery-margin-calc')))
+    wdm = re.search(r"var DATA = (\{.*?\n  \});", wsrc, re.S)
+    wdata = json.loads(wdm.group(1)) if wdm else {'tools': []}
+    seg = next((t for t in wdata['tools'] if t.get('id') == 'segeumsem'), {})
+    check('트랭2 위젯: 허브 0005 사본(세금셈 관련 목록 = 2·3·5·4호)', seg.get('related') == ['import-margin-calc', 'label-quote-tools', 'delivery-margin-calc', 'food-cost-calc'], str(seg.get('related')))
 
     # 4) JS 외부 요청·저장 금지
     js_bad = []
@@ -235,6 +239,43 @@ def main(argv):
     sm = read('sitemap.xml')
     miss = [p for p in CALC_PAGES if ('/segeumsem/' + p.replace('index.html', '')) not in sm]
     check('sitemap 에 계산기 페이지 전부', not miss, ', '.join(miss))
+
+    # 5-1) 공개 대비 정비(0005): OG·트위터 카드·sitemap·robots·ads.txt·하단 문의 자리표시·연락처/광고 코드 없음
+    def meta_of(src, key):
+        mm = re.search(r'<meta\s+(?:name|property)="%s"\s+content="([^"]*)"' % re.escape(key), src)
+        return mm.group(1) if mm else None
+    og_bad, foot_bad, contact_bad, canon_urls = [], [], [], []
+    for h in htmls:
+        src = read(h)
+        canon = re.search(r'<link rel="canonical" href="([^"]+)">', src)
+        title = re.search(r'<title>([^<]+)</title>', src)
+        want_type = 'article' if re.match(r'guides/(?!index\.html$)[\w-]+\.html$', h) else 'website'
+        if canon:
+            canon_urls.append(canon.group(1))
+        if not (canon and title and meta_of(src, 'og:url') == canon.group(1) and meta_of(src, 'og:title') == title.group(1).replace('"', '&quot;')
+                and meta_of(src, 'og:description') == meta_of(src, 'description') and meta_of(src, 'og:type') == want_type
+                and meta_of(src, 'og:site_name') == '세금셈' and meta_of(src, 'og:locale') == 'ko_KR' and meta_of(src, 'twitter:card') == 'summary'):
+            og_bad.append(h)
+        foot = re.search(r'<footer class="site-footer">([\s\S]*?)</footer>', src)
+        if not foot or 'privacy.html">개인정보처리방침</a>' not in foot.group(1) or 'terms.html">이용약관</a>' not in foot.group(1) \
+                or '<span class="contact" data-contact-placeholder>' not in foot.group(1):
+            foot_bad.append(h)
+        if re.search(r'[\w.+-]+@[\w-]+\.[\w.]+', src) or re.search(r'\b0\d{1,2}-\d{3,4}-\d{4}\b', src) or 'mailto:' in src or 'tel:' in src \
+                or re.search(r'adsbygoogle|ca-pub-|pagead2\.googlesyndication|googletagmanager|gtag\(|data-ad-client', src, re.I):
+            contact_bad.append(h)
+    check('OG·트위터 카드: 모든 HTML(og:url = canonical, og:title/description = title/description, 가이드 글 article)', not og_bad, ', '.join(og_bad))
+    check('하단: 개인정보처리방침·이용약관·문의 자리표시(모든 HTML)', not foot_bad, ', '.join(foot_bad))
+    check('연락처(이메일·전화)·실제 광고/추적 코드 없음(모든 HTML)', not contact_bad, ', '.join(contact_bad))
+    check('privacy.html 8항 문의는 자리표시', '<p data-contact-placeholder>' in read('privacy.html'))
+    sm_locs = re.findall(r'<loc>([^<]+)</loc>', sm)
+    check('sitemap = canonical 주소 전부(누락·중복·여분 없음)', sorted(sm_locs) == sorted(set(canon_urls)) and len(sm_locs) == len(set(sm_locs)) == len(htmls),
+          '사이트맵 %d / canonical %d / HTML %d' % (len(sm_locs), len(set(canon_urls)), len(htmls)))
+    rb = read('robots.txt')
+    sm_line = re.search(r'^Sitemap: (\S+)$', rb, re.M)
+    check('robots.txt: 전체 허용·Sitemap 줄 = 사이트맵 주소', re.search(r'^User-agent: \*$', rb, re.M) and re.search(r'^Allow: /$', rb, re.M)
+          and sm_line and sm_locs and sm_line.group(1) == sm_locs[0].rstrip('/') + '/sitemap.xml')
+    ads = read('ads.txt').split('\n')
+    check('ads.txt: 승인 전 주석만(게시자 ID 없음)', all((not l.strip()) or l.startswith('#') for l in ads) and not any(re.search(r'pub-\d', l) for l in ads))
 
     # 6) 저장소 위생
     junk = [f for f in files if re.search(r'(^|/)(desktop\.ini|__pycache__/|Thumbs\.db)', f, re.I)]
