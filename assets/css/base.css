@@ -284,3 +284,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* 2차: 비교표·체크리스트 */
+.check-list { list-style: none; margin: 0; padding: 0; }
+.check-list .check-item { padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: .92rem; }
+.check-list .check-item:last-child { border-bottom: 0; }
+.check-list .check-item .v { font-weight: 700; color: var(--brand-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.check-list .check-item .small { margin-top: 3px; }
+.small { font-size: .84rem; }

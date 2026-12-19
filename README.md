@@ -14,6 +14,9 @@
 | `vat/general/` | 일반과세 부가세 (공급가액↔부가세 포함 양방향 역산) |
 | `income-tax/estimate/` | 종합소득세 추정 (경비율·공제·기납부 차감) |
 | `tax-saving/` | 노란우산·연금계좌 절세 시뮬레이터 |
+| `vat/compare/` | 간이과세 vs 일반과세 비교 (손익분기 매입액·매출 구간표, 2026~2027) |
+| `income-tax/expense-rate/` | 단순경비율·기준경비율 판정과 종합소득세 추정 (업종코드 예시, 초과율, 배율 한도) |
+| `tax-saving/checklist/` | 절세 체크리스트 (노란우산·연금계좌·기장세액공제·가산세 점검) |
 
 `about.html` `sources.html` `privacy.html` `terms.html` 은 사이트 소개와 근거·정책 페이지입니다.
 
@@ -57,6 +60,16 @@ guides/                     실무 가이드 12편 + 목록
 
 `index.html`을 브라우저로 열면 바로 동작합니다. 서브패스 배포를 확인하려면
 이 폴더를 `/segeumsem/` 아래에 두고 정적 서버로 열어 보세요.
+
+## 테스트
+
+외부 패키지 없이 파이썬 표준 라이브러리만 씁니다. node 가 있으면 `calc-core.js`를 직접 실행해 대조합니다.
+
+```
+python tests/run_tests.py     # 손계산 기대값·격자 입력 계산 대조
+python tests/verify.py        # 정적 검사 (데이터 동기화·링크·외부 요청·면책 문구)
+python tests/verify.py --write-data   # data/tax-rates-2026.json → assets/js/tax-data.js 재생성
+```
 
 ## 배포
 
