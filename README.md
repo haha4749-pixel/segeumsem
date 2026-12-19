@@ -66,7 +66,8 @@ guides/                     실무 가이드 12편 + 목록
 외부 패키지 없이 파이썬 표준 라이브러리만 씁니다. node 가 있으면 `calc-core.js`를 직접 실행해 대조합니다.
 
 ```
-python tests/run_tests.py     # 손계산 기대값·격자 입력 계산 대조
+python tests/run_tests.py     # 손계산 기대값·격자 입력 계산 대조 + 화면 배선 테스트(node 있으면)
+node tests/pages.test.js      # 화면 배선만: 예시 버튼·인적용역 체크박스를 실제 HTML·JS 로 확인
 python tests/verify.py        # 정적 검사 (데이터 동기화·링크·외부 요청·면책 문구)
 python tests/verify.py --write-data   # data/tax-rates-2026.json → assets/js/tax-data.js 재생성
 ```

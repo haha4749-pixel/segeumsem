@@ -78,6 +78,8 @@
           } else {
             el.value = data[id];
             el.dispatchEvent(new Event('input', { bubbles: true }));
+            // <select>는 change 로 연동되는 동작(예: 업종 프리셋 → 경비율 채우기)이 있어 change 도 보냄
+            if (el.tagName === 'SELECT') el.dispatchEvent(new Event('change', { bubbles: true }));
           }
         });
       });

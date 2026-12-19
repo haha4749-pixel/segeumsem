@@ -14,6 +14,15 @@
     return '<option value="' + esc(g.code) + '"' + (g.code === 'da' ? ' selected' : '') + '>' + esc(g.label) + '</option>';
   }).join('');
 
+  // 인적용역(940***)이면 기장의무 판단은 다군 고정 — 업종 구분 선택을 잠금(calc-core 와 같은 규칙)
+  function syncPersonal() {
+    var on = $('personal').checked;
+    if (on) $('group').value = data.expenseRate.personalServiceBookGroup;
+    $('group').disabled = on;
+  }
+  $('personal').addEventListener('change', syncPersonal);
+  syncPersonal();
+
   var BADGE = {
     todo: ['warn', '할 일'],
     done: ['ok', '완료'],
@@ -30,6 +39,7 @@
       prevRevenue: isNew ? 0 : UI.readNum($('prev-revenue')),
       isNew: isNew,
       group: $('group').value,
+      personalService: $('personal').checked,
       bookkeeping: $('book').value,
       yellowUmbrella: UI.readNum($('yy')),
       pensionAccount: UI.readNum($('pension')),

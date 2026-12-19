@@ -12,8 +12,9 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // 업종 예시·구분 선택지는 데이터에서 생성
+  // 선택지 값은 업종 코드(예시 버튼이 data-example 의 "preset":"940908" 로 지정)
   $('preset').innerHTML = er.examples.map(function (x, i) {
-    return '<option value="' + i + '"' + (i === 0 ? ' selected' : '') + '>' + esc(x.code + ' ' + x.label) + '</option>';
+    return '<option value="' + esc(x.code) + '"' + (i === 0 ? ' selected' : '') + '>' + esc(x.code + ' ' + x.label) + '</option>';
   }).join('') + '<option value="custom">직접 입력</option>';
   $('group').innerHTML = er.groups.map(function (g) {
     return '<option value="' + esc(g.code) + '"' + (g.code === 'da' ? ' selected' : '') + '>' + esc(g.label) + '</option>';
@@ -23,14 +24,23 @@
   function applyPreset() {
     var v = $('preset').value;
     if (v === 'custom') return;
-    var x = er.examples[Number(v)];
+    var x = er.examples.filter(function (e) { return e.code === v; })[0];
+    if (!x) return;
     $('group').value = x.group;
     $('personal').checked = !!x.personalService;
     $('simple-base').value = pctVal(x.simpleBase);
     $('simple-excess').value = x.simpleExcess ? pctVal(x.simpleExcess) : '';
     $('standard').value = pctVal(x.standard);
+    syncPersonal();
+  }
+  // 인적용역은 기장의무 판단 시 다군으로 고정(calc-core 와 같은 규칙) — 업종 구분 선택을 잠금
+  function syncPersonal() {
+    var on = $('personal').checked;
+    if (on) $('group').value = er.personalServiceBookGroup;
+    $('group').disabled = on;
   }
   $('preset').addEventListener('change', applyPreset);
+  $('personal').addEventListener('change', syncPersonal);
   ['group', 'personal', 'simple-base', 'simple-excess', 'standard'].forEach(function (id) {
     $(id).addEventListener('input', function (e) { if (e.isTrusted) $('preset').value = 'custom'; });
   });

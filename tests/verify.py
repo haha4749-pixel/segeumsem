@@ -7,6 +7,8 @@
   - 경비율 예시가 국세청 고시 확인값(verified)이고 범위가 맞는지
   - 모든 HTML: lang="ko", 면책 문구, 내부 링크·스크립트 경로가 실제 파일로 이어지는지, 외부 스크립트·스타일 없음
   - 계산기 페이지가 tax-data.js → calc-core.js → ui.js → page-*.js 순서로 읽는지
+  - 예시 버튼(data-example)이 실제 입력칸만 가리키고, 업종·옵션 선택(preset·va-rate·is-new·mode)까지 지정하는지
+  - 인적용역(940***) 입력이 경비율·체크리스트 두 페이지에 모두 있고 계산 코어로 전달되는지
   - assets/js 에 외부 요청·저장(fetch, XMLHttpRequest, sendBeacon, WebSocket, localStorage, cookie) 코드 없음
   - sitemap.xml 에 계산기 페이지가 모두 있는지
   - desktop.ini·__pycache__ 없음, tests/ 아래 테스트 아닌 .js 없음
@@ -137,6 +139,43 @@ def main(argv):
         if len(seq) != 4 or seq[:3] != ['tax-data', 'calc-core', 'ui'] or not seq[3].startswith('page-') or not os.path.exists(os.path.join(ROOT, 'assets', 'js', seq[3] + '.js')):
             order_bad.append('%s %s' % (p, seq))
     check('계산기 페이지 스크립트 순서', not order_bad, '; '.join(order_bad))
+
+    # 3-2) 예시 버튼: 이전 입력 상태와 무관하게 같은 결과가 나오도록 업종·옵션을 모두 지정 (2026-12-19 검수 반려 ②)
+    must_keys = {'preset': 'preset', 'va-rate': 'va-rate', 'is-new': 'is-new', 'mode-net': 'mode-net', 'pmode-net': 'pmode-net'}
+    codes = {x['code'] for x in er['examples']}
+    va_codes = {v['code'] for v in s['valueAddedRates']}
+    ex_bad = []
+    for p in CALC_PAGES:
+        src = read(p)
+        ids = set(re.findall(r'\bid="([\w-]+)"', src))
+        need = [k for k in must_keys if k in ids]
+        for raw in re.findall(r"data-example='([^']+)'", src):
+            try:
+                exd = json.loads(raw)
+            except ValueError:
+                ex_bad.append('%s: JSON 오류 %s' % (p, raw)); continue
+            miss = [k for k in exd if k not in ids]
+            lack = [k for k in need if k not in exd]
+            if miss or lack:
+                ex_bad.append('%s: 없는 칸 %s / 빠진 선택 %s' % (p, miss, lack))
+            if 'preset' in exd and exd['preset'] not in codes:
+                ex_bad.append('%s: 업종 코드 %s 없음' % (p, exd['preset']))
+            if 'va-rate' in exd and exd['va-rate'] not in va_codes:
+                ex_bad.append('%s: 부가가치율 업종 %s 없음' % (p, exd['va-rate']))
+    check('예시 버튼: 실제 입력칸·업종/옵션 선택까지 지정', not ex_bad, '; '.join(ex_bad[:6]))
+    ui = read('assets/js/ui.js')
+    check('예시 버튼: <select> 에 change 이벤트 전달(업종 프리셋 연동)', re.search(r"tagName === 'SELECT'\) el\.dispatchEvent\(new Event\('change'", ui) is not None)
+    check('경비율: 업종 선택지 값 = 업종 코드', "'<option value=\"' + esc(x.code)" in read('assets/js/page-expense-rate.js'))
+    # 인적용역 입력: 두 페이지 모두 체크박스 + 계산 코어 전달
+    ps_bad = []
+    for html, js_f in (('income-tax/expense-rate/index.html', 'assets/js/page-expense-rate.js'),
+                       ('tax-saving/checklist/index.html', 'assets/js/page-checklist.js')):
+        if not re.search(r'<input type="checkbox" id="personal"', read(html)):
+            ps_bad.append(html + ' 체크박스 없음')
+        if not re.search(r"personalService: \$\('personal'\)\.checked", read(js_f)):
+            ps_bad.append(js_f + ' personalService 미전달')
+    check('인적용역(940***) 입력: 경비율·체크리스트 페이지 모두 전달', not ps_bad, '; '.join(ps_bad))
+    check('인적용역 기장의무 판단 다군(데이터)', er.get('personalServiceBookGroup') == 'da')
 
     # 4) JS 외부 요청·저장 금지
     js_bad = []

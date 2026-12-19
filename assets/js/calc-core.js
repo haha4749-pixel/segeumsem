@@ -630,8 +630,9 @@
     var rev = nz(input && input.revenue);
     var prev = nz(input && input.prevRevenue);
     var isNew = !!(input && input.isNew);
-    var g = groupOf(input && input.group, data);
     var personal = !!(input && input.personalService);
+    // 인적용역(940***)은 기장의무 판단 시 다군 — 업종 구분 선택과 무관하게 고정
+    var g = groupOf(personal ? er.personalServiceBookGroup : (input && input.group), data);
     var rates = {
       simpleBase: Number(input && input.simpleBase) || 0,
       simpleExcess: Number(input && input.simpleExcess) || 0,
@@ -725,7 +726,9 @@
     var revenue = nz(input && input.revenue);
     var prev = nz(input && input.prevRevenue);
     var isNew = !!(input && input.isNew);
-    var group = groupOf(input && input.group, data);
+    var personalService = !!(input && input.personalService);
+    // 인적용역(940***)은 기장의무 판단 시 다군, 단순경비율 판단 기준은 3,600만원
+    var group = groupOf(personalService ? d.expenseRate.personalServiceBookGroup : (input && input.group), data);
     var book = (input && input.bookkeeping) || 'none'; // none | simple | double
     var yy = nz(input && input.yellowUmbrella);
     var pc = nz(input && input.pensionAccount);
@@ -766,9 +769,10 @@
           r.note = '복식부기로 신고하면 받을 수 있는 기장세액공제 예상액' + (book === 'none' && !small ? ' · 장부 없이 추계신고하면 무기장가산세 약 ' + comma(won(now.calculatedTax * bk.noBookPenaltyRate)) + '원' : '');
         }
       } else if (it.id === 'expense-method') {
-        var lim = input && input.personalService ? d.expenseRate.personalServiceSimpleRateLimit : group.simpleRateLimit;
+        var lim = personalService ? d.expenseRate.personalServiceSimpleRateLimit : group.simpleRateLimit;
         var simpleOk = isNew ? revenue < group.doubleEntryThreshold : (prev < lim && revenue < group.doubleEntryThreshold);
         r.status = 'check';
+        r.method = simpleOk ? 'simple' : 'standard';
         r.note = simpleOk ? '장부가 없으면 단순경비율 대상으로 보입니다.' : '장부가 없으면 기준경비율 대상입니다 — 주요경비 증빙을 모아 두세요.';
       } else if (it.id === 'card-credit') {
         if (!cardSales) { r.status = 'na'; r.note = '카드·현금영수증 매출 입력 없음'; }

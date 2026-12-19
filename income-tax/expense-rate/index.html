@@ -60,7 +60,7 @@
           </div>
           <div class="field">
             <label class="label" for="personal">인적용역(940***) 여부</label>
-            <span class="hint">체크하면 4,000만원 초과분에 초과율을 적용하고, 판단 기준을 3,600만원으로 봅니다.</span>
+            <span class="hint">체크하면 4,000만원 초과분에 초과율을 적용하고, 단순경비율 판단 기준을 3,600만원으로, 기장의무 판단은 다군으로 봅니다.</span>
             <label><input type="checkbox" id="personal" name="personal"> 인적용역 사업소득자</label>
           </div>
         </div>
@@ -121,9 +121,9 @@
         </div>
 
         <div class="examples" aria-label="예시 값">
-          <button type="button" data-example='{"revenue":45000000,"prev-revenue":30000000,"major":0}'>국세청 계산례 4,500만원</button>
-          <button type="button" data-example='{"revenue":60000000,"prev-revenue":50000000,"major":5000000}'>직전 5,000만원 (기준경비율)</button>
-          <button type="button" data-example='{"revenue":24000000,"prev-revenue":0,"major":0}'>신규 2,400만원</button>
+          <button type="button" data-example='{"preset":"940908","is-new":false,"revenue":45000000,"prev-revenue":30000000,"major":0}'>국세청 계산례 4,500만원 (940908)</button>
+          <button type="button" data-example='{"preset":"940926","is-new":false,"revenue":60000000,"prev-revenue":50000000,"major":5000000}'>직전 5,000만원 (기준경비율)</button>
+          <button type="button" data-example='{"preset":"940909","is-new":true,"revenue":24000000,"prev-revenue":0,"major":0}'>신규 2,400만원</button>
         </div>
       </div>
 

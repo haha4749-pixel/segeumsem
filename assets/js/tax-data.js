@@ -311,6 +311,8 @@ window.TAX_DATA = {
       }
     ],
     "personalServiceSimpleRateLimit": 36000000,
+    "personalServiceBookGroup": "da",
+    "personalServiceBookGroupNote": "인적용역 사업자(940***)는 기장의무(간편장부·복식부기) 판단 시 다군 기준금액(7,500만원)을, 단순경비율 판단 시 3,600만원을 적용합니다(국세청 장부기장의무 안내).",
     "personalServiceNote": "수리 및 기타 개인서비스업 중 인적용역(업종코드 940***)은 단순경비율 판단 기준이 직전 연도 3,600만원입니다.",
     "personalServiceSplit": 40000000,
     "personalServiceSplitNote": "인적용역 사업소득자(940***)는 수입금액 4,000만원까지 단순경비율 기본율, 초과분은 초과율 적용(경비율 고시 제4조).",

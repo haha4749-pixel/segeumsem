@@ -4,12 +4,15 @@
 1) 손으로 계산한 기대값(GOLDEN)과 파이썬 참조 구현을 대조합니다.
 2) node 가 있으면 assets/js/calc-core.js 를 실제로 실행해 같은 기대값·격자 입력에서
    파이썬 참조 구현과 원 단위까지 같은지 대조합니다. node 가 없으면 그 부분은 SKIP.
+3) 경비율 페이지 예시 버튼(data-example)이 가리키는 업종·값으로 계산해 GOLDEN 과 맞는지 확인합니다.
+4) node 가 있으면 tests/pages.test.js(실제 HTML·화면 JS 배선 테스트)도 실행해 집계합니다.
 
 실행: python tests/run_tests.py        (저장소 루트 또는 아무 위치에서)
 종료 코드: 실패 0건이면 0, 아니면 1
 """
 import json
 import math
+import re
 import os
 import shutil
 import subprocess
@@ -252,8 +255,9 @@ def expense_rate_estimate(inp, d=DATA):
     rev = nz(inp.get('revenue'))
     prev = nz(inp.get('prevRevenue'))
     is_new = bool(inp.get('isNew'))
-    g = group_of(inp.get('group'), d)
     personal = bool(inp.get('personalService'))
+    # 인적용역(940***)은 기장의무 판단 시 다군 고정
+    g = group_of(er['personalServiceBookGroup'] if personal else inp.get('group'), d)
     rates = {'simpleBase': inp.get('simpleBase'), 'simpleExcess': inp.get('simpleExcess'), 'personalService': personal}
     std_rate = clamp(float(inp.get('standard') or 0), 0, 1)
     major = nz(inp.get('majorExpenses'))
@@ -294,7 +298,8 @@ def checklist_amounts(inp, d=DATA):
     income = nz(inp.get('incomeAmount'))
     prev = nz(inp.get('prevRevenue'))
     is_new = bool(inp.get('isNew'))
-    g = group_of(inp.get('group'), d)
+    personal = bool(inp.get('personalService'))
+    g = group_of(d['expenseRate']['personalServiceBookGroup'] if personal else inp.get('group'), d)
     book = inp.get('bookkeeping') or 'none'
     yy = nz(inp.get('yellowUmbrella'))
     pc = nz(inp.get('pensionAccount'))
@@ -317,6 +322,20 @@ def checklist_amounts(inp, d=DATA):
     if nz(inp.get('cardSales')):
         out['card-credit'] = card_credit(inp.get('cardSales'), inp.get('year') or d['meta']['effectiveYear'], d)
     return out
+
+
+# 체크리스트의 판정 2개: 복식부기의무자 여부, 장부 없을 때 경비율 방법(simple/standard)
+def checklist_flags(inp, d=DATA):
+    er = d['expenseRate']
+    rev = nz(inp.get('revenue'))
+    prev = nz(inp.get('prevRevenue'))
+    is_new = bool(inp.get('isNew'))
+    personal = bool(inp.get('personalService'))
+    g = group_of(er['personalServiceBookGroup'] if personal else inp.get('group'), d)
+    lim = er['personalServiceSimpleRateLimit'] if personal else g['simpleRateLimit']
+    simple_ok = rev < g['doubleEntryThreshold'] if is_new else (prev < lim and rev < g['doubleEntryThreshold'])
+    return {'doubleEntryDuty': (not is_new) and prev >= g['doubleEntryThreshold'],
+            'expenseMethod': 'simple' if simple_ok else 'standard'}
 
 
 # ---------------------------------------------------------------- 손계산 기대값
@@ -386,7 +405,53 @@ GOLDEN = [
     ('incomeTaxOf', 50000000, {'tax': 6240000}),
     ('incomeTaxOf', 88000000, {'tax': 15360000}),
     ('incomeTaxOf', 150000000, {'tax': 37060000}),
+    # [재제출 v2 회귀] 체크리스트 인적용역: 직전 3,000만원(<3,600만원) 프리랜서 → 단순경비율 (검수 반려 ①의 재현 입력)
+    ('taxChecklist', {'incomeAmount': 20000000, 'revenue': 35000000, 'prevRevenue': 30000000, 'isNew': False, 'group': 'da',
+                      'bookkeeping': 'none', 'personalService': True},
+     {'expenseMethod': 'simple', 'doubleEntryDuty': False}),
+    # 같은 입력, 인적용역 아님(다군 2,400만원 기준) → 기준경비율
+    ('taxChecklist', {'incomeAmount': 20000000, 'revenue': 35000000, 'prevRevenue': 30000000, 'isNew': False, 'group': 'da',
+                      'bookkeeping': 'none', 'personalService': False},
+     {'expenseMethod': 'standard', 'doubleEntryDuty': False}),
+    # 나군을 골랐어도 인적용역이면 기장의무는 다군(7,500만원) → 직전 8,000만원은 복식부기의무자
+    ('taxChecklist', {'incomeAmount': 30000000, 'revenue': 60000000, 'prevRevenue': 80000000, 'group': 'na',
+                      'bookkeeping': 'none', 'personalService': True},
+     {'expenseMethod': 'standard', 'doubleEntryDuty': True}),
+    # 인적용역 아닌 나군(복식부기 기준 1억 5,000만원) → 직전 8,000만원은 간편장부대상자
+    ('taxChecklist', {'incomeAmount': 30000000, 'revenue': 60000000, 'prevRevenue': 80000000, 'group': 'na',
+                      'bookkeeping': 'none', 'personalService': False},
+     {'expenseMethod': 'standard', 'doubleEntryDuty': False}),
+    # 경비율 추정도 같은 규칙: 940909 를 나군으로 바꿔도 인적용역이면 직전 8,000만원 → 복식부기의무자(기준경비율 1/2)
+    ('expenseRateEstimate', ex('940909', group='na', revenue=70000000, prevRevenue=80000000, majorExpenses=10000000),
+     {'method': 'standard', 'bookType': 'double', 'income': 53910000, 'noBookPenaltyType': 'double-entry-no-filing'}),
 ]
+
+# ---------------------------------------------------------------- 경비율 페이지 예시 버튼 → 계산 입력 (화면과 같은 규칙)
+# 버튼 라벨이 가리키는 기대값. 국세청 계산례 = GOLDEN 1번(940908 4,500만원 → 소득금액 1,175만원)
+EXAMPLE_WANT = {
+    '국세청 계산례': {'method': 'simple', 'income': 11750000},
+    '직전 5,000만원': {'method': 'standard', 'income': 42460000},
+    # 940909 신규 2,400만원 → 2,400만 − 2,400만×64.1% = 861.6만
+    '신규 2,400만원': {'method': 'simple', 'income': 8616000, 'noBookPenalty': 0},
+}
+
+
+# income-tax/expense-rate/index.html 의 data-example 를 읽어 계산 입력으로 바꾼다.
+# preset(업종 코드)·is-new 가 빠진 버튼은 이전 화면 상태에 따라 값이 달라지므로 실패로 본다.
+def example_cases():
+    src = open(os.path.join(ROOT, 'income-tax', 'expense-rate', 'index.html'), encoding='utf-8').read()
+    out, bad = [], []
+    for raw, label in re.findall(r"data-example='([^']+)'>([^<]+)<", src):
+        ex_data = json.loads(raw)
+        want = next((w for k, w in EXAMPLE_WANT.items() if label.startswith(k)), None)
+        if want is None or ex_data.get('preset') not in E or 'is-new' not in ex_data:
+            bad.append(label)
+            continue
+        is_new = bool(ex_data['is-new'])
+        inp = ex(ex_data['preset'], revenue=ex_data.get('revenue', 0), isNew=is_new,
+                 prevRevenue=0 if is_new else ex_data.get('prev-revenue', 0), majorExpenses=ex_data.get('major', 0))
+        out.append(('expenseRateEstimate', inp, want))
+    return out, bad
 
 
 def py_eval(fn, inp):
@@ -397,7 +462,7 @@ def py_eval(fn, inp):
     if fn == 'taxChecklist':
         a = checklist_amounts(inp)
         keys = ('yellow-umbrella', 'pension') + (() if inp.get('bookkeeping') == 'double' else ('bookkeeping',))
-        return {'amounts': a, 'potentialSaving': sum(v for k, v in a.items() if k in keys)}
+        return dict({'amounts': a, 'potentialSaving': sum(v for k, v in a.items() if k in keys)}, **checklist_flags(inp))
     if fn == 'freelance33':
         it = won(inp['gross'] * DATA['withholding']['businessIncome']['incomeTaxRate'])
         lt = won(it * DATA['withholding']['businessIncome']['localTaxRateOnIncomeTax'])
@@ -435,7 +500,8 @@ const out = calls.map(([fn, inp]) => {
     for (const it of r.items) {
       if (it.amount !== null && ['yellow-umbrella', 'pension', 'bookkeeping', 'card-credit'].includes(it.id)) amounts[it.id] = it.amount;
     }
-    return { amounts, potentialSaving: r.potentialSaving };
+    const em = r.items.filter(it => it.id === 'expense-method')[0];
+    return { amounts, potentialSaving: r.potentialSaving, doubleEntryDuty: r.doubleEntryDuty, expenseMethod: em ? em.method : null };
   }
   if (fn === 'freelance33') { const r = T.freelance33(inp, data); return { withheld: r.perPayment.withheld, net: r.perPayment.net }; }
   if (fn === 'incomeTaxOf') return { tax: T.incomeTaxOf(inp, data).tax };
@@ -501,6 +567,13 @@ def grid():
                         inp = dict(pre, revenue=rev, prevRevenue=prev, isNew=new, majorExpenses=major,
                                    dependents=2, children=1, yellowUmbrella=3000000, pensionAccount=2000000)
                         calls.append(['expenseRateEstimate', inp])
+    # 인적용역 체크 × 업종 구분(가·나·다) — 기장의무는 항상 다군
+    for grp in ['ga', 'na', 'da']:
+        for rev in [30000000, 70000000, 120000000]:
+            for prev in [20000000, 30000000, 40000000, 80000000, 200000000]:
+                for new in [False, True]:
+                    calls.append(['expenseRateEstimate', ex('940926', group=grp, revenue=rev, prevRevenue=prev, isNew=new,
+                                                            majorExpenses=5000000)])
     for income in [0, 12000000, 30000000, 46000000, 90000000, 160000000]:
         for book in ['none', 'simple', 'double']:
             for prev in [0, 50000000, 90000000]:
@@ -508,6 +581,14 @@ def grid():
                     calls.append(['taxChecklist', {'incomeAmount': income, 'revenue': income * 2, 'prevRevenue': prev,
                                                    'group': 'da', 'bookkeeping': book, 'yellowUmbrella': yy,
                                                    'pensionAccount': 3000000, 'cardSales': 20000000}])
+    for grp in ['ga', 'na', 'da']:
+        for personal in [False, True]:
+            for prev in [0, 20000000, 30000000, 36000000, 50000000, 80000000, 160000000]:
+                for rev in [35000000, 90000000, 200000000]:
+                    for new in [False, True]:
+                        calls.append(['taxChecklist', {'incomeAmount': 30000000, 'revenue': rev, 'prevRevenue': prev,
+                                                       'isNew': new, 'group': grp, 'bookkeeping': 'none',
+                                                       'personalService': personal, 'yellowUmbrella': 1000000}])
     return calls
 
 
@@ -515,8 +596,17 @@ def main():
     passed = failed = skipped = 0
     fails = []
 
+    # 0) 경비율 예시 버튼 → 업종·옵션까지 지정하는지, 계산 입력 생성
+    ex_cases, ex_bad = example_cases()
+    if ex_bad or len(ex_cases) < 3:
+        failed += 1
+        fails.append('[예시 버튼] 업종(preset)·신규(is-new) 미지정 또는 기대값 없음: %s (읽은 버튼 %d개)' % (ex_bad, len(ex_cases)))
+    else:
+        passed += 1
+    golden = GOLDEN + ex_cases
+
     # 1) 손계산 기대값 ↔ 파이썬 참조
-    for fn, inp, want in GOLDEN:
+    for fn, inp, want in golden:
         bad = subset_ok(py_eval(fn, inp), want)
         if bad:
             failed += 1
@@ -542,7 +632,7 @@ def main():
             fails.append('[손익분기 정의] va=%s card=%s be=%s' % (va, cs, be))
 
     # 3) node 로 calc-core.js 실행 → GOLDEN·격자 대조
-    calls = [[fn, inp] for fn, inp, _ in GOLDEN]
+    calls = [[fn, inp] for fn, inp, _ in golden]
     g = grid()
     try:
         js = run_node(calls + g)
@@ -554,17 +644,18 @@ def main():
         skipped += len(calls) + len(g)
         print('SKIP: node 가 없어 calc-core.js 대조 %d건을 건너뜁니다.' % (len(calls) + len(g)))
     elif js is not None:
-        for (fn, inp, want), got in zip(GOLDEN, js[:len(GOLDEN)]):
+        for (fn, inp, want), got in zip(golden, js[:len(golden)]):
             bad = subset_ok(got, want)
             if bad:
                 failed += 1
                 fails.append('[JS/GOLDEN] %s %r → %s' % (fn, inp, '; '.join(bad)))
             else:
                 passed += 1
-        for (fn, inp), got in zip(g, js[len(GOLDEN):]):
+        for (fn, inp), got in zip(g, js[len(golden):]):
             ref = py_eval(fn, inp)
             if fn == 'taxChecklist':
-                ref = {'amounts': ref['amounts'], 'potentialSaving': ref['potentialSaving']}
+                ref = {'amounts': ref['amounts'], 'potentialSaving': ref['potentialSaving'],
+                       'doubleEntryDuty': ref['doubleEntryDuty'], 'expenseMethod': ref['expenseMethod']}
             bad = subset_ok(got, ref)
             if bad:
                 failed += 1
@@ -572,6 +663,24 @@ def main():
                     fails.append('[JS↔참조] %s %r → %s' % (fn, inp, '; '.join(bad[:3])))
             else:
                 passed += 1
+
+    # 4) 화면 배선 테스트(tests/pages.test.js) — 실제 HTML·page-*.js 를 가짜 DOM 에서 실행
+    node = shutil.which('node')
+    pages = os.path.join(ROOT, 'tests', 'pages.test.js')
+    if node and os.path.exists(pages):
+        p = subprocess.run([node, pages], capture_output=True, timeout=300)
+        lines = p.stdout.decode('utf-8', 'replace').splitlines()
+        np_ = sum(1 for ln in lines if ln.startswith('PASS '))
+        nf = [ln for ln in lines if ln.startswith('FAIL ')]
+        passed += np_
+        failed += len(nf)
+        fails.extend('[화면] ' + ln[5:] for ln in nf)
+        if p.returncode != 0 and not nf:
+            failed += 1
+            fails.append('[화면] pages.test.js 실행 오류: ' + p.stderr.decode('utf-8', 'replace')[:500])
+        print('화면 배선 테스트: 통과 %d / 실패 %d' % (np_, len(nf)))
+    elif os.path.exists(pages):
+        print('SKIP: node 가 없어 화면 배선 테스트를 건너뜁니다.')
 
     for f in fails:
         print('FAIL', f)
