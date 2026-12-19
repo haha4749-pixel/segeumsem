@@ -381,6 +381,13 @@ for (const rel of PAGES) {
   check('위젯: 2호만 공개됐다고 가정 → 칸 표시·링크 1개·자기 자신 제외·허브 줄 없음',
     sec.hidden === false && items.length === 1 && items[0].id === 'import-margin-calc' && items[0].href === '../import-margin-calc/' &&
     !!ul && ul.kids.length === 1, JSON.stringify(items));
+  check('위젯 0004: 1~5호 데이터·세금셈 관련 목록 2·3·5호(4호 원가 계산기는 허브 데이터상 세금셈 관련 아님)',
+    RT.DATA.tools.map(t => t.no + ':' + t.id).join(',') === '1:segeumsem,2:import-margin-calc,3:label-quote-tools,4:food-cost-calc,5:delivery-margin-calc' &&
+    RT.DATA.tools.find(t => t.id === 'segeumsem').related.join(',') === 'import-margin-calc,label-quote-tools,delivery-margin-calc',
+    RT.DATA.tools.map(t => t.id).join(','));
+  const five = RT.mount(sec, { urls: { 'delivery-margin-calc': '../delivery-margin-calc/' } });
+  check('위젯 0004: 5호만 공개됐다고 가정 → 칸 표시·링크 1개(5호)',
+    sec.hidden === false && five.length === 1 && five[0].id === 'delivery-margin-calc' && five[0].href === '../delivery-margin-calc/', JSON.stringify(five));
   const bad = RT.mount(sec, { urls: { 'import-margin-calc': 'javascript:alert(1)', 'label-quote-tools': '//evil.example/' } });
   check('위젯: javascript:·// 주소는 무시 → 다시 숨김', bad.length === 0 && sec.hidden === true);
 })();

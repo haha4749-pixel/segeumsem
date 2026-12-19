@@ -215,6 +215,7 @@ def main(argv):
     hub = re.search(r'"hub": \{[^}]*\}', wsrc)
     check('트랭2 관련 도구 위젯: 계산기 8개(segeumsem·배포 전 숨김·정적 링크 없음)', not rel_bad and os.path.exists(widget), '; '.join(rel_bad))
     check('트랭2 위젯: 허브 url 빈 값(배포 때 확정)·innerHTML 미사용', hub is not None and '"url": null' in hub.group(0) and 'innerHTML' not in wsrc)
+    check('트랭2 위젯: 허브 0004 사본(1~5호, 4·5호 포함)', all('"%s"' % k in wsrc for k in ('segeumsem', 'import-margin-calc', 'label-quote-tools', 'food-cost-calc', 'delivery-margin-calc')))
 
     # 4) JS 외부 요청·저장 금지
     js_bad = []
