@@ -61,6 +61,17 @@ for (const p of PAGES) {
   check(`[${p}] viewport = width=device-width, initial-scale=1 (확대 허용)`, vp === 'width=device-width, initial-scale=1', vp);
 }
 
+// 0011(트랙2 0010 감사 협의 ②): 예시(프리셋) 버튼 터치 영역 36px → 44px 이상. 결과 복사(.btn)는 이번 범위 밖(그대로)
+const exRules = rules.filter(r => r.sel.split(',').map(s => s.trim()).includes('.examples button'));
+const exMin = exRules.map(r => decl(r.body, 'min-height')).filter(Boolean);
+check('0011 예시(프리셋) 버튼(.examples button) min-height 규칙 있음', exMin.length >= 1, exRules.map(r => r.sel).join(' / '));
+check('0011 예시 버튼 min-height 는 모두 44px 이상', exMin.length && exMin.every(v => /^\d+(\.\d+)?px$/.test(v) && parseFloat(v) >= 44), exMin.join(', '));
+const exOnly = rules.find(r => r.sel === '.examples button');
+check('0011 44px 규칙은 예시 버튼만(.btn 결과 복사 버튼과 따로 둠)', exOnly && parseFloat(decl(exOnly.body, 'min-height') || '0') >= 44);
+let exCount = 0;
+for (const p of PAGES) { const h = read(p); const box = h.match(/<div class="examples"[^>]*>([\s\S]*?)<\/div>/); if (box) exCount += (box[1].match(/<button type="button" data-example=/g) || []).length; }
+check('0011 계산기 쪽 예시 버튼이 실제로 있음(이 규칙이 필요한 이유)', exCount >= 20, exCount + '개');
+
 let failed = 0;
 for (const [name, okk, detail] of results) {
   console.log((okk ? 'PASS ' : 'FAIL ') + name + (detail && !okk ? ' — ' + detail : ''));
