@@ -716,6 +716,23 @@ def main():
     elif os.path.exists(csvt):
         print('SKIP: node 가 없어 CSV 내려받기 테스트를 건너뜁니다.')
 
+    # 7) (0009) 검색 노출·JSON-LD·테크노트 슬롯 테스트(tests/seo.test.js) — 실제 HTML
+    seot = os.path.join(ROOT, 'tests', 'seo.test.js')
+    if node and os.path.exists(seot):
+        p = subprocess.run([node, seot], capture_output=True, timeout=300)
+        lines = p.stdout.decode('utf-8', 'replace').splitlines()
+        np_ = sum(1 for ln in lines if ln.startswith('PASS '))
+        nf = [ln for ln in lines if ln.startswith('FAIL ')]
+        passed += np_
+        failed += len(nf)
+        fails.extend('[SEO] ' + ln[5:] for ln in nf)
+        if p.returncode != 0 and not nf:
+            failed += 1
+            fails.append('[SEO] seo.test.js 실행 오류: ' + p.stderr.decode('utf-8', 'replace')[:500])
+        print('SEO·JSON-LD·테크노트 테스트: 통과 %d / 실패 %d' % (np_, len(nf)))
+    elif os.path.exists(seot):
+        print('SKIP: node 가 없어 SEO 테스트를 건너뜁니다.')
+
     for f in fails:
         print('FAIL', f)
     print('결과: 통과 %d / 실패 %d / 건너뜀 %d' % (passed, failed, skipped))

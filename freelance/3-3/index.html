@@ -14,19 +14,68 @@
 <meta property="og:url" content="https://haha4749-pixel.github.io/segeumsem/freelance/3-3/">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
+<meta name="format-detection" content="telephone=no">
 <link rel="stylesheet" href="../../assets/css/base.css">
 <link rel="stylesheet" href="../../assets/related/related-tools.css">
 <link rel="stylesheet" href="../../assets/report/print-report.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "3.3% 실수령 계산기",
-  "applicationCategory": "FinanceApplication",
-  "operatingSystem": "Web",
-  "inLanguage": "ko-KR",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
-  "description": "사업소득 원천징수 3.3%를 뺀 실수령액 계산기"
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "3.3% 실수령 계산기",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "description": "사업소득 원천징수 3.3%를 뺀 실수령액 계산기",
+      "url": "https://haha4749-pixel.github.io/segeumsem/freelance/3-3/",
+      "isAccessibleForFree": true
+    },
+    {
+      "@type": "FAQPage",
+      "inLanguage": "ko-KR",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "3.3%와 8.8%는 무엇이 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "3.3%는 사업소득(계속·반복적인 인적용역) 원천징수입니다. 8.8%는 기타소득(일시적·우발적 강연료·원고료 등)으로, 필요경비 60%를 인정한 금액의 20%를 떼는 구조라 지급액 기준 8.8%가 됩니다. 소득의 성격에 따라 달라지며, 어느 쪽으로 신고할지는 계약 내용과 실제 활동에 따릅니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "부가세 포함 금액인데 그대로 넣어도 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "아니요. 원천징수 3.3%는 부가세를 뺀 공급가액에 적용합니다. 부가세 포함 금액을 넣으면 실수령액이 실제보다 적게 나옵니다. 부가세 포함 금액이라면 일반과세 계산기에서 공급가액을 먼저 구하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "지급액이 아주 작으면 세금을 안 떼도 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "소액 부징수 규정이 있습니다. 원천징수세액이 1,000원 미만이면 징수하지 않을 수 있어(소득세법 제128조), 지급액이 약 3만원 아래일 때는 실제로 떼지 않는 경우가 있습니다. 이 계산기는 법정 세율대로만 계산합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "계산 결과와 실제 입금액이 1원 다릅니다.",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "원 미만 절사 순서(소득세를 먼저 버리고 지방소득세를 계산하는지, 합계에서 버리는지)에 따라 1원 차이가 날 수 있습니다. 실무는 보통 세목별로 원 미만을 절사합니다. 신고·정산에서는 원천징수영수증의 금액이 기준입니다."
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>
@@ -169,6 +218,18 @@
       <li><a href="../../guides/freelance-3-3-vs-8-8.html">가이드: 3.3% vs 기타소득 8.8%</a> — 왜 덜 떼는 쪽이 항상 유리하지 않은지</li>
       <li><a href="../../guides/withholding-receipt.html">가이드: 원천징수영수증 확인법</a> — 5월 신고의 기납부세액 증빙</li>
     </ul>
+
+    <!-- BEGIN:TECHNOTE (트랙2 허브 technote.js 생성 — 직접 고치지 말 것) -->
+    <section class="technote-guides" id="technote-guides" data-technote-slot="segeumsem" lang="ko" aria-labelledby="technote-guides-h">
+      <h2 id="technote-guides-h">실무 가이드 더 보기 (테크노트)</h2>
+      <p class="technote-note">계산 전후의 엑셀·문서 정리에 도움이 되는 테크노트(technotehq.com) 글입니다. 누르면 테크노트로 이동합니다.</p>
+      <ul>
+        <li><a href="https://technotehq.com/posts/excel-sheets-notion.html">엑셀 vs 구글시트 vs 노션 — 1인사업자·소상공인 정산·재고 관리 선택 기준</a> <span class="technote-why">매출·경비 정산 장부를 어디에 두고 관리할지 정할 때</span></li>
+        <li><a href="https://technotehq.com/posts/it-security-checklist.html">중소기업·개인사업자 IT 보안 기본 체크리스트 — 비밀번호·2단계 인증·백업</a> <span class="technote-why">세금계산서·홈택스·계좌가 걸린 계정을 2단계 인증으로 지킬 때</span></li>
+        <li><a href="https://technotehq.com/posts/cloud-backup-comparison-office.html">업무 파일 클라우드 백업 — 요금보다 복원과 공유 권한부터</a> <span class="technote-why">신고 증빙 파일을 삭제·랜섬웨어에서 복원할 수 있게 백업할 때</span></li>
+      </ul>
+    </section>
+    <!-- END:TECHNOTE -->
   </div>
 </main>
 

@@ -125,3 +125,11 @@ GitHub Pages (main 브랜치 루트). 푸시하면 자동으로 반영됩니다.
   - 파일 이름: `제목_계산결과_YYYYMMDD-HHMM.csv` (입력값은 파일 이름에 넣지 않음).
 - 브라우저 안에서 Blob 으로 만들어 내려받고 임시 주소는 곧바로 해제한다. 서버 전송·저장·추적 코드 없음. 내려받기가 막힌 브라우저면 안내 문구를 띄우고 텍스트 미리보기를 연다.
 - 테스트: `tests/csv-export.test.js`(실제 index.html 을 작은 DOM 으로 읽어 toCsv·수식 주입 방지·숫자 열·파일 이름·Blob 내려받기·버튼 연결 확인).
+
+## 0009 검색 노출(SEO)·JSON-LD·테크노트 실무 가이드 슬롯
+
+- 계산기 8쪽 JSON-LD 를 `@graph` 로 바꿨습니다: `SoftwareApplication`(기존 이름·분류 + 설명 = meta description, `url` = canonical, `isAccessibleForFree`) + 화면에 '자주 하는 질문'이 있는 5쪽은 `FAQPage`(질문·답 = 화면 글자에서 태그만 뺀 것). 첫 화면 `WebSite` 에도 `url` = canonical.
+  일괄 공개 스위처(허브 launch-switch)는 세금셈 주소를 바꿀 때 모든 HTML 의 옛 주소 문자열을 새 주소로 바꾸므로 canonical·og:url·JSON-LD url 이 함께 바뀝니다(`tests/seo.test.js` 가 치환 뒤 일치를 검사).
+- 계산기 8쪽·첫 화면 `<meta name="format-detection" content="telephone=no">`(휴대폰에서 금액이 전화번호 링크로 바뀌지 않게). 평점(aggregateRating)·후기는 넣지 않습니다(가짜 평점 금지).
+- 계산기 8쪽 본문 끝(`</main>` 안)에 테크노트(technotehq.com) 실무 가이드 슬롯 `<!-- BEGIN:TECHNOTE … -->` ~ `<!-- END:TECHNOTE -->`: 트랙2 허브 `technote.js` 로 만든 같은 블록(직접 고치지 말 것). 글 주소는 tech-note 저장소에 실제로 있는 글만, 쿼리(utm 등)·target·추적 코드 없음.
+- 검사: `tests/verify.py` 5-2, `tests/seo.test.js`(run_tests.py 7번이 함께 실행), 허브 `node scripts/seo-preview.mjs --check --repo segeumsem=<이 폴더>`.

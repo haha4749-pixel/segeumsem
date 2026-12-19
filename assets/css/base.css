@@ -307,3 +307,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .small { font-size: .84rem; }
 /* 0005: 하단 문의 자리표시(정식 공개 때 실제 창구로 교체) */
 .site-footer .links .contact { color: var(--ink-2); }
+/* 0009: 테크노트 실무 가이드 슬롯(트랙2 허브 technote.js 생성) */
+.technote-guides { margin: 28px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.technote-guides h2 { margin-top: 0; }
+.technote-guides ul { margin: 8px 0 0; padding-left: 1.2em; }
+.technote-guides li { margin: 6px 0; line-height: 1.5; }
+.technote-guides a { font-weight: 600; }
+.technote-why { display: block; font-size: .88rem; color: var(--ink-2); }
+.technote-note { font-size: .88rem; color: var(--ink-2); margin: 4px 0 0; }
+@media print { .technote-guides { display: none !important; } }

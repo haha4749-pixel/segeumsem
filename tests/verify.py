@@ -307,6 +307,55 @@ def main(argv):
     ads = read('ads.txt').split('\n')
     check('ads.txt: 승인 전 주석만(게시자 ID 없음)', all((not l.strip()) or l.startswith('#') for l in ads) and not any(re.search(r'pub-\d', l) for l in ads))
 
+    # 5-2) (0009) JSON-LD: 모든 HTML 에서 JSON 으로 읽힘, 계산기 8쪽·첫 화면 url = canonical, 화면 FAQ 가 있는 계산기는 FAQPage = FAQ 글자,
+    #       format-detection, 계산기 8쪽 테크노트 실무 가이드 슬롯(technotehq.com 글만, 추적 파라미터 없음)
+    import html as _html
+    def _plain(s):
+        return re.sub(r'\s+', ' ', _html.unescape(re.sub(r'<[^>]+>', '', s))).strip()
+    ld_bad, faq_bad, tn_bad, fd_bad = [], [], [], []
+    for h in htmls:
+        src = read(h)
+        for blk in re.findall(r'<script type="application/ld\+json">([\s\S]*?)</script>', src):
+            try:
+                json.loads(blk)
+            except ValueError:
+                ld_bad.append(h)
+    for p in CALC_PAGES + ['index.html']:
+        src = read(p)
+        canon = re.search(r'<link rel="canonical" href="([^"]+)">', src)
+        blk = re.findall(r'<script type="application/ld\+json">([\s\S]*?)</script>', src)
+        try:
+            ld = json.loads(blk[0]) if len(blk) == 1 else {}
+        except ValueError:
+            ld = {}
+        nodes = ld.get('@graph', [ld])
+        main_node = next((n for n in nodes if n.get('@type') in ('SoftwareApplication', 'WebSite')), {})
+        if not canon or main_node.get('url') != canon.group(1):
+            ld_bad.append(p + '(url)')
+        if meta_of(src, 'format-detection') != 'telephone=no':
+            fd_bad.append(p)
+        if p == 'index.html':
+            continue
+        fst = src.find('<div class="faq">')
+        fsec = src[fst:src.find('\n    </div>\n', fst)] if fst >= 0 else ''  # FAQ 칸(들여쓰기 4칸 </div> 까지)
+        vis = [(_plain(q), _plain(a)) for q, a in re.findall(r'<details>\s*<summary>([\s\S]*?)</summary>([\s\S]*?)</details>', fsec)]
+        fq = next((n for n in nodes if n.get('@type') == 'FAQPage'), None)
+        if '<div class="faq">' in src:
+            got = [(e['name'], e['acceptedAnswer']['text']) for e in (fq or {}).get('mainEntity', [])]
+            if len(got) < 3 or got != vis:
+                faq_bad.append(p)
+        elif fq is not None:
+            faq_bad.append(p + '(화면 FAQ 없음)')
+        tn = re.findall(r'<!-- BEGIN:TECHNOTE [^>]*-->([\s\S]*?)<!-- END:TECHNOTE -->', src)
+        links = re.findall(r'<a href="([^"]+)"', tn[0]) if len(tn) == 1 else []
+        if len(tn) != 1 or 'data-technote-slot="segeumsem"' not in tn[0] or not (2 <= len(links) <= 4) \
+                or not all(re.fullmatch(r'https://technotehq\.com/posts/[a-z0-9-]+\.html', u) for u in links) or re.search(r'target=|utm_', tn[0]):
+            tn_bad.append(p)
+    check('0009 JSON-LD: 모든 HTML 에서 JSON 으로 읽힘, 계산기 8쪽·첫 화면 url = canonical', not ld_bad, ', '.join(ld_bad))
+    check('0009 FAQPage: 화면 FAQ 가 있는 계산기만, 질문·답 = 화면 글자', not faq_bad, ', '.join(faq_bad))
+    check('0009 format-detection telephone=no(계산기 8쪽·첫 화면)', not fd_bad, ', '.join(fd_bad))
+    check('0009 테크노트 실무 가이드 슬롯(계산기 8쪽, technotehq.com 글만·추적 없음)', not tn_bad, ', '.join(tn_bad))
+
     # 6) 저장소 위생
     junk = [f for f in files if re.search(r'(^|/)(desktop\.ini|__pycache__/|Thumbs\.db)', f, re.I)]
     check('desktop.ini·__pycache__ 없음', not junk, ', '.join(junk))
