@@ -103,6 +103,17 @@ for (const p of CALC.concat(['index.html'])) {
 }
 check('화면 FAQ 가 있는 계산기 5쪽 모두 FAQPage', withFaq === 5, `${withFaq}쪽`);
 check('계산기 8쪽 테크노트 슬롯은 모두 같은 블록', slots.size === 1, `${slots.size}종`);
+// 0014(트랙2 허브 0015): 슬롯 4번째 = 테크노트 12/20 발행 전자세금계산서 글, 앞 3개는 0009 그대로, 업무 계정 2단계 인증 글은 넣지 않음(it-security-checklist 와 주제 중복)
+tryCheck('0014 테크노트 슬롯 4개: 앞 3개 0009 그대로 + 4번째 전자세금계산서 글(계산기 8쪽)', () => {
+  const WANT = ['excel-sheets-notion', 'it-security-checklist', 'cloud-backup-comparison-office', 'hometax-e-tax-invoice-automation'];
+  for (const p of CALC) {
+    const s = slot(pages[p]);
+    const items = [...s.matchAll(/<li><a href="https:\/\/technotehq\.com\/posts\/([a-z0-9-]+)\.html">([^<]+)<\/a> <span class="technote-why">([^<]+)<\/span><\/li>/g)];
+    eq(items.map(m => m[1]), WANT, `[${p}] 글 순서`);
+    eq([items[3][2], items[3][3]], ['전자세금계산서 발행·수집·대조, 어디까지 자동화할 수 있나', '부가세 계산 뒤 발행·수취한 세금계산서를 홈택스 목록과 승인번호로 대조할 때'], `[${p}] 4번째`);
+    ok(!s.includes('work-account-password-2fa-guide'), `[${p}] 2단계 인증 글은 제외`);
+  }
+});
 tryCheck('base.css: 슬롯 스타일·인쇄 시 숨김', () => {
   const css = read('assets/css/base.css');
   ok(/\.technote-guides a \{/.test(css) && /@media print \{ \.technote-guides \{ display: none !important; \} \}/.test(css), 'css');
