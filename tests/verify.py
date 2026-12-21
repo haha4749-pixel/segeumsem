@@ -288,15 +288,15 @@ def main(argv):
             og_bad.append(h)
         foot = re.search(r'<footer class="site-footer">([\s\S]*?)</footer>', src)
         if not foot or 'privacy.html">개인정보처리방침</a>' not in foot.group(1) or 'terms.html">이용약관</a>' not in foot.group(1) \
-                or '<span class="contact" data-contact-placeholder>' not in foot.group(1):
+                or '<span class="contact">문의: haha4749@gmail.com · GitHub Issues: https://github.com/haha4749-pixel/track2-hub/issues</span>' not in foot.group(1):
             foot_bad.append(h)
-        if re.search(r'[\w.+-]+@[\w-]+\.[\w.]+', src) or re.search(r'\b0\d{1,2}-\d{3,4}-\d{4}\b', src) or 'mailto:' in src or 'tel:' in src \
+        if any(e != 'haha4749@gmail.com' for e in re.findall(r'[\w.+-]+@[\w-]+\.[\w.]+', src)) or re.search(r'\b0\d{1,2}-\d{3,4}-\d{4}\b', src) or 'mailto:' in src or 'tel:' in src \
                 or re.search(r'adsbygoogle|ca-pub-|pagead2\.googlesyndication|googletagmanager|gtag\(|data-ad-client', src, re.I):
             contact_bad.append(h)
     check('OG·트위터 카드: 모든 HTML(og:url = canonical, og:title/description = title/description, 가이드 글 article)', not og_bad, ', '.join(og_bad))
-    check('하단: 개인정보처리방침·이용약관·문의 자리표시(모든 HTML)', not foot_bad, ', '.join(foot_bad))
-    check('연락처(이메일·전화)·실제 광고/추적 코드 없음(모든 HTML)', not contact_bad, ', '.join(contact_bad))
-    check('privacy.html 8항 문의는 자리표시', '<p data-contact-placeholder>' in read('privacy.html'))
+    check('하단: 개인정보처리방침·이용약관·문의 창구(모든 HTML)', not foot_bad, ', '.join(foot_bad))
+    check('정한 문의 창구 외 연락처(이메일·전화)·실제 광고/추적 코드 없음(모든 HTML)', not contact_bad, ', '.join(contact_bad))
+    check('privacy.html 8항 문의 창구', '운영자 문의 창구: haha4749@gmail.com · GitHub Issues(https://github.com/haha4749-pixel/track2-hub/issues)' in read('privacy.html'))
     sm_locs = re.findall(r'<loc>([^<]+)</loc>', sm)
     check('sitemap = canonical 주소 전부(누락·중복·여분 없음)', sorted(sm_locs) == sorted(set(canon_urls)) and len(sm_locs) == len(set(sm_locs)) == len(htmls),
           '사이트맵 %d / canonical %d / HTML %d' % (len(sm_locs), len(set(canon_urls)), len(htmls)))
